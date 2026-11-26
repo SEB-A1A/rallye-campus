@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Gagne des crédits en bénévolat sur les JPO, forums et salons, fais avancer ton kart et débloque des lots.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rallye">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Rallye Campus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout : téléphone interactif au centre, notes de conception à droite (empilées sur mobile) */
+:root{
+  --bg:#F3F1EC; --paper:#FFFFFF; --ink:#16171B; --muted:#6E6C66; --line:#E3E0D8;
+  --track:#2A2B33; --track-edge:#FFFFFF; --grass:#EDF0E4;
+  --accent:#F5C24C; --accent-ink:#16171B; --accent-text:#8A6300; --gold:#F5C24C; --mint:#1F9E7A; --sky:#2F55D4; --danger:#D9354B;
+  --soft-accent:#FDF1D3; --soft-mint:#DDF2EA; --soft-gold:#FDF1D3; --soft-sky:#E6EBFA;
+  --phone:#16171B; --screen:#F3F1EC;
+  --f-display:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121317; --paper:#1D1E24; --ink:#F3F1EC; --muted:#A9A69E; --line:#2E3038;
+  --track:#3A3C46; --track-edge:#2A2C33; --grass:#1A1D17;
+  --accent:#F5C24C; --accent-ink:#16171B; --accent-text:#F5C24C; --gold:#F5C24C; --mint:#3CC79E; --sky:#6F8FF2; --danger:#FF6177;
+  --soft-accent:#3A311A; --soft-mint:#173A30; --soft-gold:#3A311A; --soft-sky:#1D2647;
+  --phone:#05060A; --screen:#121317; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#121317; --paper:#1D1E24; --ink:#F3F1EC; --muted:#A9A69E; --line:#2E3038;
+  --track:#3A3C46; --track-edge:#2A2C33; --grass:#1A1D17;
+  --accent:#F5C24C; --accent-ink:#16171B; --accent-text:#F5C24C; --gold:#F5C24C; --mint:#3CC79E; --sky:#6F8FF2; --danger:#FF6177;
+  --soft-accent:#3A311A; --soft-mint:#173A30; --soft-gold:#3A311A; --soft-sky:#1D2647;
+  --phone:#05060A; --screen:#121317; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+header.top h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1;margin:0;letter-spacing:.5px}
+header.top h1 span{color:var(--accent-text)}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 14px var(--f-body);padding:8px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Téléphone ---------- */
+.phone{width:390px;max-width:100%;margin:0 auto;background:var(--phone);border-radius:48px;padding:12px;box-shadow:0 30px 60px -20px rgba(18,23,43,.45)}
+.screen{position:relative;background:var(--screen);border-radius:38px;height:780px;overflow:hidden;display:flex;flex-direction:column}
+@media (max-width:440px){.phone{padding:0;border-radius:28px;background:transparent;box-shadow:none}.screen{border-radius:28px;height:760px;border:1px solid var(--line)}}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;font:700 13px var(--f-body);color:var(--ink)}
+.notch{width:110px;height:28px;background:var(--phone);border-radius:20px}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px;gap:10px}
+.brand{font-family:var(--f-display);font-size:22px;letter-spacing:.3px}
+.brand span{color:var(--accent-text)}
+.pills{display:flex;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 6px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.pill i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.pill .p{background:var(--ink)} .pill .w{background:var(--gold);color:#3a2a00}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--soft-sky);border:2px solid var(--sky);display:grid;place-items:center;font-weight:800;color:var(--sky);cursor:pointer;font-size:13px}
+.view{flex:1;overflow-y:auto;padding:0 16px 110px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+h2.sc{font-family:var(--f-display);font-weight:400;font-size:24px;margin:4px 0 2px;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:700 14px var(--f-body);cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ok{background:var(--mint);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.seg button:focus-visible,.nav button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 8px}
+.chip.a{background:var(--soft-accent);color:var(--accent-text)} .chip.m{background:var(--soft-mint);color:var(--mint)}
+.chip.g{background:var(--soft-sky);color:var(--sky)} .chip.s{background:var(--soft-sky);color:var(--sky)}
+:root[data-theme="dark"] .chip.g{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.g{color:var(--gold)}}
+
+/* Piste */
+.race{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:8px;overflow:hidden}
+.race svg{display:block;width:100%;height:auto}
+.next{display:flex;align-items:center;gap:12px;margin-top:10px}
+.bar{height:10px;border-radius:99px;background:var(--track-edge);overflow:hidden;flex:1}
+.bar b{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .8s}
+.tiers{display:flex;flex-direction:column;gap:8px}
+.tier{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px}
+.tier .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-size:18px;background:var(--ink);color:var(--paper)}
+.tier.done .n{background:var(--accent);color:var(--accent-ink)}
+.tier.lock{opacity:.75}
+.tier .t{font-weight:700;font-size:14px}
+.tier .s{font-size:12px;color:var(--muted)}
+.low{color:var(--danger);font-weight:700}
+
+/* Événements */
+.ev{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px}
+.date{background:var(--ink);color:var(--paper);border-radius:14px;text-align:center;padding:6px 0;font-weight:800;line-height:1.05}
+.date b{display:block;font-family:var(--f-display);font-weight:400;font-size:24px}
+.date small{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.ev h3{margin:0;font-size:15px}
+.ev .meta{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row.sb{justify-content:space-between}
+
+/* Scanner */
+.scanbox{aspect-ratio:1;max-width:100%;border-radius:24px;background:#0B0E1A;position:relative;overflow:hidden;display:grid;place-items:center}
+.scanbox .frame{width:62%;aspect-ratio:1;border-radius:18px;position:relative}
+.scanbox .frame::before,.scanbox .frame::after{content:"";position:absolute;inset:0;border:4px solid transparent;border-radius:18px}
+.scanbox .frame::before{border-top-color:var(--accent);border-left-color:var(--accent);clip-path:polygon(0 0,40% 0,40% 6%,6% 6%,6% 40%,0 40%)}
+.scanbox .frame::after{border-bottom-color:var(--accent);border-right-color:var(--accent);clip-path:polygon(100% 100%,60% 100%,60% 94%,94% 94%,94% 60%,100% 60%)}
+.laser{position:absolute;left:19%;right:19%;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%,100%{top:22%}50%{top:76%}}
+.scanbox p{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#C7CCE0;font-size:12.5px;margin:0}
+.codein{display:flex;gap:8px}
+.codein input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;font:700 15px var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.result{border-radius:16px;padding:12px 14px;font-size:14px}
+.photo{display:grid;place-items:center;aspect-ratio:4/5;max-width:100%;border:2px dashed var(--muted);border-radius:22px;background:var(--paper);cursor:pointer;overflow:hidden;color:var(--muted)}
+.photo.has{border-style:solid;border-color:var(--ink)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.ph-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ph-empty b{color:var(--ink);font-size:15px}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.checks li::before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;margin-right:8px}
+.sub-item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
+.sub-item img{width:56px;height:70px;object-fit:cover;border-radius:10px;background:var(--line)}
+.q-item{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px}
+.q-item img{width:84px;height:105px;object-fit:cover;border-radius:12px;background:var(--line)}
+.result.ok{background:var(--soft-mint);color:var(--ink);border:1px solid var(--mint)}
+.result.ko{background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid var(--danger)}
+
+/* Boutique */
+.lot{border-radius:20px;padding:16px;background:var(--paper);border:1px solid var(--line)}
+.lot h3{font-family:var(--f-display);font-weight:400;font-size:22px;margin:4px 0}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.stepper button{border:0;background:transparent;width:36px;height:38px;font:800 18px var(--f-body);color:var(--ink);cursor:pointer}
+.stepper span{min-width:28px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.odds div{background:var(--paper);border-radius:12px;padding:8px;text-align:center}
+.odds b{display:block;font-family:var(--f-display);font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+.odds small{font-size:11px;color:var(--muted)}
+
+/* Classement */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:6px 0 12px}
+.pod{text-align:center}
+.pod .av{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-weight:800;color:#fff}
+.pod .blk{border-radius:12px 12px 4px 4px;padding:8px 4px;font-family:var(--f-display);font-size:22px;color:#fff}
+.pod .nm{font-weight:700;font-size:13px}
+.pod .pt{font-size:12px;color:var(--muted)}
+.lb{display:flex;flex-direction:column}
+.lb .r{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lb .r.me{background:var(--soft-accent);border:1.5px solid var(--ink);border-radius:12px}
+.lb .rk{font-weight:800;color:var(--muted);text-align:center}
+.lb .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.badge .ic{width:40px;height:40px}
+.badge.lock{opacity:.55}
+.badge.lock .ic{filter:grayscale(1)}
+.badge b{font-size:13.5px}
+.badge small{font-size:12px;color:var(--muted)}
+
+/* Barre de navigation */
+.nav{position:absolute;left:10px;right:10px;bottom:12px;background:var(--paper);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 4px;box-shadow:0 10px 24px -12px rgba(18,23,43,.35)}
+.nav button{border:0;background:transparent;color:var(--muted);font:700 10.5px var(--f-body);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border-radius:14px}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current="page"]{color:var(--ink)}
+.nav .scan{transform:translateY(-14px)}
+.nav .scan span.big{width:58px;height:58px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);box-shadow:0 8px 18px -6px var(--accent);border:4px solid var(--screen)}
+.nav .scan span.big svg{width:26px;height:26px}
+
+.toast{position:absolute;left:16px;right:16px;top:58px;background:var(--ink);color:var(--paper);border-radius:16px;padding:12px 14px;font-weight:600;font-size:13.5px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transform:translateY(-130%);opacity:0;transition:.35s;z-index:5;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none;opacity:1}
+
+/* Admin */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-family:var(--f-display);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl td,.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tbl td:last-child,.tbl th:last-child{text-align:right}
+.ticket{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--paper);border:1.5px dashed var(--muted);border-radius:16px;padding:12px}
+.ticket canvas{width:96px;height:96px;image-rendering:pixelated;background:#fff;border-radius:6px}
+.codes{font:600 12.5px ui-monospace,Menlo,monospace;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.codes span{background:var(--soft-sky);color:var(--sky);border-radius:6px;padding:2px 6px}
+.codes span.used{text-decoration:line-through;opacity:.5}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.field input,.field select{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 10px;font:500 14px var(--f-body)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.radio{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:8px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer}
+.radio:has(input:checked){border-color:var(--accent);background:var(--soft-accent)}
+
+/* Notes */
+.notes{display:flex;flex-direction:column;gap:16px;min-width:0}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.note h3{font-family:var(--f-display);font-weight:400;font-size:20px;margin:0 0 8px;letter-spacing:.3px}
+.note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.note p{margin:0 0 8px}
+.kbd{font:700 13px ui-monospace,Menlo,monospace;background:var(--soft-sky);color:var(--sky);padding:2px 7px;border-radius:6px;cursor:pointer;border:0}
+.warn{border-color:var(--gold);background:var(--soft-gold)}
+@media (prefers-reduced-motion:reduce){.laser{animation:none;top:50%}.toast,.bar b{transition:none}}
+</style>
+<style>
+/* --- Surcouche PWA : l'appli occupe tout l'écran --- */
+[hidden]{display:none!important}
+img{max-width:100%}
+html,body{height:100%;margin:0}
+body{overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:none;padding:0!important;height:100%}
+header.top,.notes,.status{display:none!important}
+.stage{display:block;height:100%}
+.phone{width:100%;max-width:520px;height:100%;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin:0 auto}
+.screen{height:100%!important;border-radius:0!important;border:0!important;padding-top:env(safe-area-inset-top,0px)}
+.appbar{padding-top:12px}
+.nav{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.view{padding-bottom:calc(115px + env(safe-area-inset-bottom,0px))}
+.toast{top:calc(10px + env(safe-area-inset-top,0px))}
+@media (min-width:521px){.screen{border-left:1px solid var(--line)!important;border-right:1px solid var(--line)!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Rallye <span>Campus</span></h1>
+      <p>Maquette cliquable : chaque heure de bénévolat validée sur place fait avancer ton kart sur le circuit et débloque des lots.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Choisir la vue">
+      <button id="v-student" aria-pressed="true">Vue étudiant</button>
+      <button id="v-admin" aria-pressed="false">Vue organisateur</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="status"><span>9:41</span><span class="notch"></span><span>5G ▮▮▮</span></div>
+        <div class="appbar">
+          <div class="brand">Rallye<span>.</span></div>
+          <div class="pills" id="pills">
+            <span class="pill" title="Points de course (ne baissent jamais)"><i class="p">🏁</i><span id="pPts">14</span></span>
+            <span class="pill" title="Crédits à dépenser en boutique"><i class="w">C</i><span id="pWal">8</span></span>
+          </div>
+          <div class="avatar" id="avatarBtn" role="button" tabindex="0" aria-label="Mon profil">LM</div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ===== PISTE ===== -->
+        <section class="view" id="s-piste">
+          <h2 class="sc">Ma course</h2>
+          <p class="sub">Saison 2026-2027 · 1 heure de présence = 1 crédit</p>
+          <div class="race">
+            <svg id="track" viewBox="0 0 340 360" role="img" aria-label="Circuit avec la position du kart et les paliers">
+              <defs>
+                <pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#1B2340"/><rect x="4" y="4" width="4" height="4" fill="#1B2340"/></pattern>
+              </defs>
+              <rect width="340" height="360" rx="16" fill="var(--grass)"/>
+              <path id="road-edge" fill="none" stroke="var(--track-edge)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="road" fill="none" stroke="var(--track)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="done" fill="none" stroke="var(--accent)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="center" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="8 9"/>
+              <g id="finish"></g>
+              <g id="milestones"></g>
+              <g id="kart"></g>
+            </svg>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="row sb"><span class="lbl">Prochain palier</span><span class="chip a" id="nextChip">Plus que 6 crédits</span></div>
+            <div class="next"><div class="bar"><b id="nextBar" style="width:40%"></b></div><strong id="nextTxt" style="font-variant-numeric:tabular-nums">14 / 20</strong></div>
+          </div>
+          <div class="row sb" style="margin:18px 0 4px"><span class="lbl">Paliers et lots</span><span class="sub" style="margin:0">Stock limité</span></div>
+          <p class="sub" style="margin:0 0 8px">Tes crédits se cumulent sur toute la saison : chaque palier atteint reste débloqué, même après avoir réclamé son lot.</p>
+          <div class="tiers" id="tiers"></div>
+          <button class="btn ghost" id="resetBtn" style="width:100%;margin-top:14px">Recommencer la démo</button>
+        </section>
+
+        <!-- ===== ÉVÉNEMENTS ===== -->
+        <section class="view" id="s-events" hidden>
+          <h2 class="sc">Événements</h2>
+          <p class="sub">Les crédits sont donnés quand ta présence est validée sur place, pas à l'inscription.</p>
+          <div class="row" id="evFilters" style="margin-bottom:10px"></div>
+          <div class="stack" id="evList"></div>
+          <div class="lbl" style="margin:18px 0 8px">Déjà courus</div>
+          <div class="stack" id="pastList"></div>
+        </section>
+
+        <!-- ===== SCANNER ===== -->
+        <section class="view" id="s-scan" hidden>
+          <h2 class="sc">Valider ma présence</h2>
+          <p class="sub">Prends un selfie sur place, avec ton visage et le stand bien visibles. L'équipe vérifie la photo, puis tes crédits arrivent.</p>
+          <div class="field" style="margin-bottom:10px">Événement<select id="pEvent"></select></div>
+          <div id="pNoEvent" class="result ko" hidden><b>Aucun événement à valider.</b><br>Inscris-toi d'abord dans l'onglet Événements.</div>
+          <label class="photo" for="pFile" id="pDrop">
+            <span class="ph-empty"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Prendre un selfie</b><small>ou choisir une photo</small></span>
+            <img id="pImg" alt="Aperçu de la photo" hidden>
+          </label>
+          <p class="sub" id="pRgpd" style="margin:8px 2px 0;display:flex;gap:6px;align-items:flex-start"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Après validation de ta participation, la photo est supprimée (respect du RGPD).</span></p>
+          <input type="file" id="pFile" accept="image/*" capture="user" hidden>
+          <button class="btn ghost" id="pSample" style="width:100%;margin-top:8px">Utiliser une photo d'exemple (démo)</button>
+          <div class="card" style="margin:10px 0">
+            <div class="lbl" style="margin-bottom:6px">Pour que ta photo soit acceptée</div>
+            <ul class="checks"><li>Ton visage est net et bien visible</li><li>Le stand ou le logo de l'événement est derrière toi</li><li>La photo est prise pendant l'événement</li></ul>
+          </div>
+          <button class="btn" id="pSend" style="width:100%" disabled>Envoyer pour validation</button>
+          <div id="pResult" style="margin-top:10px"></div>
+          <div class="lbl" style="margin:16px 0 8px">Mes photos envoyées</div>
+          <div class="stack" id="pList"></div>
+        </section>
+
+        <!-- ===== BOUTIQUE ===== -->
+        <section class="view" id="s-shop" hidden>
+          <h2 class="sc">Boutique</h2>
+          <p class="sub">Dépense tes crédits en tickets de tirage. Ton kart ne recule pas : seuls les crédits du porte-monnaie baissent.</p>
+          <div class="stack" id="draws"></div>
+        </section>
+
+        <!-- ===== CLASSEMENT ===== -->
+        <section class="view" id="s-rank" hidden>
+          <div class="row sb"><h2 class="sc">Classement</h2><span class="chip a" id="myRank">Tu es 9e</span></div>
+          <div class="seg" role="group" aria-label="Période" style="margin:4px 0 8px">
+            <button id="r-month" aria-pressed="false">Novembre</button>
+            <button id="r-year" aria-pressed="true">Saison</button>
+          </div>
+          <div class="podium" id="podium"></div>
+          <div class="lb" id="lb"></div>
+        </section>
+
+        <!-- ===== PROFIL ===== -->
+        <section class="view" id="s-profile" hidden>
+          <div class="row" style="gap:12px;margin:4px 0 14px">
+            <div class="avatar" style="width:56px;height:56px;font-size:18px;cursor:default">LM</div>
+            <div><h2 class="sc" style="margin:0">Léa Martin</h2><p class="sub" style="margin:0">BTS MCO · bénévole depuis sept. 2026</p></div>
+          </div>
+          <div class="stats" style="margin-bottom:14px">
+            <div class="stat"><b id="profH">14 h</b><small>de bénévolat validées</small></div>
+            <div class="stat"><b id="profE">3</b><small>événements courus</small></div>
+          </div>
+          <div class="lbl" style="margin-bottom:8px">Mes badges</div>
+          <div class="badges" id="badges"></div>
+          <div class="lbl" style="margin:16px 0 8px">Mes lots à retirer</div>
+          <div class="stack" id="myClaims"></div>
+          <button class="btn ghost" style="width:100%;margin-top:14px" onclick="document.getElementById('v-admin').click()">Passer en vue organisateur (démo)</button>
+          <div class="card" style="margin-top:10px;font-size:13px;color:var(--muted)">Notifications activées · Données personnelles : télécharger ou supprimer mon compte</div>
+        </section>
+
+        <!-- ===== ADMIN ===== -->
+        <section class="view" id="s-admin" hidden>
+          <button class="btn ghost" style="padding:6px 12px;font-size:13px;margin-bottom:8px" onclick="document.getElementById('v-student').click()">← Vue étudiant</button>
+          <h2 class="sc">Espace organisateur</h2>
+          <p class="sub">BDE &amp; service communication · saison 2026-2027</p>
+          <div class="stats">
+            <div class="stat"><b>312</b><small>bénévoles inscrits</small></div>
+            <div class="stat"><b id="aHours">1 486</b><small>heures validées</small></div>
+            <div class="stat"><b>78 %</b><small>inscrits venus sur place</small></div>
+            <div class="stat"><b id="aGifts">84</b><small>lots remis</small></div>
+          </div>
+
+          <div class="row sb" style="margin:18px 0 8px"><span class="lbl">Photos à vérifier</span><span class="chip a" id="qCount">0</span></div>
+          <div class="stack" id="queue"></div>
+
+          <div class="lbl" style="margin:18px 0 8px">Créer un événement</div>
+          <form class="card stack" id="newEv">
+            <div class="field">Nom<input id="nName" value="JPO Campus Ouest"></div>
+            <div class="grid2">
+              <div class="field">Date<input id="nDate" type="date" value="2027-02-06"></div>
+              <div class="field">Durée (h)<input id="nDur" type="number" value="5" min="1" max="12"></div>
+            </div>
+            <label class="radio"><input type="checkbox" id="nBonus" checked> <span><b>Bénévoles recherchés</b><br><small style="color:var(--muted)">Crédits ×2 pour attirer du monde</small></span></label>
+            <button class="btn" type="submit">Publier l'événement</button>
+          </form>
+
+          <div class="lbl" style="margin:18px 0 8px">Lots et stocks</div>
+          <div class="card"><table class="tbl" id="stockTbl"></table></div>
+
+          <div class="lbl" style="margin:18px 0 8px">Lots à remettre</div>
+          <div class="stack" id="pickups"></div>
+
+          <div class="lbl" style="margin:18px 0 8px">Règle du tirage au sort</div>
+          <div class="card stack">
+            <label class="radio"><input type="radio" name="mode" value="weighted" checked> <span><b>Tirage pondéré</b><br><small style="color:var(--muted)">Chaque ticket = une chance. Plus tu en as, plus tu as de chances.</small></span></label>
+            <label class="radio"><input type="radio" name="mode" value="top"> <span><b>Le plus gros acheteur gagne</b><br><small style="color:var(--muted)">Celui qui a le plus de tickets à la clôture remporte le lot.</small></span></label>
+            <button class="btn ghost" id="drawBtn">Lancer le tirage « Trottinette électrique »</button>
+            <div id="drawOut"></div>
+          </div>
+        </section>
+
+        <nav class="nav" id="nav" aria-label="Navigation">
+          <button data-s="piste" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>Course</button>
+          <button data-s="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Événements</button>
+          <button data-s="scan" class="scan" aria-label="Valider ma présence avec un selfie"><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+          <button data-s="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 9v10" stroke-dasharray="2 2"/></svg>Boutique</button>
+          <button data-s="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21V11H3v10zM15 21V5H9v16zM21 21v-7h-5v7z"/></svg>Classement</button>
+        </nav>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <div class="note">
+        <h3>À essayer</h3>
+        <ul>
+          <li>Onglet <b>Course</b> : le palier 10 est atteint, réclame le sweat. Le stock baisse.</li>
+          <li>Bouton central <b>appareil photo</b> : choisis le Forum Alternance (tu y es inscrit·e), prends un selfie ou utilise la photo d'exemple, puis envoie. Valide-la avec le bouton de démo ou depuis la vue organisateur : le kart avance.</li>
+          <li>Inscris-toi à la JPO Campus Nord : elle apparaît alors dans la liste des événements à valider par photo.</li>
+          <li><b>Boutique</b> : achète des tickets de tirage, regarde tes chances évoluer.</li>
+          <li><b>Vue organisateur</b> : valide ou refuse les selfies reçus, crée un événement, change la règle du tirage, marque un lot comme remis.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Règles proposées</h3>
+        <ul>
+          <li><b>Deux compteurs.</b> Les points de course (drapeau) avancent le kart et ne baissent jamais. Les crédits (C) se dépensent en boutique. Acheter des tickets ne fait donc pas reculer sur la piste.</li>
+          <li><b>Paliers espacés</b> : 5 · 10 · 20 · 35 · 50. Le premier s'atteint en une JPO, le dernier demande l'année.</li>
+          <li><b>Stock affiché et décroissant</b> par palier : 60, 30, 15, 6, puis 1 seul lot.</li>
+          <li><b>Bonus ×2</b> sur les événements qui manquent de bénévoles.</li>
+          <li><b>Badges</b> : Fidèle des JPO, Bénévole le plus présent, Bénévole exemplaire (attribué à la main par l'équipe).</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Anti-triche</h3>
+        <ul>
+          <li><b>Selfie visage + stand</b>, vérifié par une personne de l'équipe avant de donner les crédits.</li>
+          <li>Envoi possible seulement pour un événement où l'étudiant est inscrit, une photo par événement.</li>
+          <li>Photo prise avec la caméra de l'appli, pendant les horaires de l'événement : l'heure d'envoi est contrôlée, pas de photo ancienne depuis la galerie (à imposer dans la vraie appli).</li>
+          <li>Pas de reconnaissance faciale automatique : c'est une donnée biométrique, très encadrée par le RGPD.</li>
+        </ul>
+      </div>
+      <div class="note warn">
+        <h3>Points à faire valider</h3>
+        <ul>
+          <li><b>Tirage au sort</b> : tickets payés uniquement en crédits gagnés, jamais en argent. Un règlement de jeu reste nécessaire. Le mode « le plus gros acheteur gagne » n'est plus du hasard : c'est un concours, plus simple juridiquement.</li>
+          <li><b>Photos et RGPD</b> : informer les étudiants, ne garder les selfies que le temps de la vérification (par exemple 30 jours), puis les supprimer. Accord parental pour les mineurs.</li>
+          <li><b>Univers graphique</b> : circuit et kart dessinés pour l'appli, sans aucun élément d'un jeu existant.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const MAX=50;
+const S={
+  pts:14, wallet:8, view:'student', screen:'piste', period:'year',
+  tiers:[
+    {c:5, name:"Gourde Rallye", stock:41, total:60, claimed:true, code:"RET-1048"},
+    {c:10,name:"Sweat de l'équipe", stock:12,total:30,claimed:false},
+    {c:20,name:"Carte cadeau 20 €", stock:6, total:15,claimed:false},
+    {c:35,name:"Place de concert", stock:3, total:6, claimed:false},
+    {c:50,name:"Week-end pour deux", stock:1, total:1, claimed:false}
+  ],
+  events:[
+    {id:1,type:"JPO",name:"JPO Campus Nord",d:"2026-11-28",h:4,place:"Bâtiment A, accueil",bonus:true,spots:6,reg:false},
+    {id:2,type:"Forum",name:"Forum Alternance",d:"2026-12-02",h:6,place:"Halle des expos",bonus:false,spots:14,reg:true},
+    {id:3,type:"Salon",name:"Salon Studyrama",d:"2026-12-12",h:5,place:"Centre des congrès",bonus:false,spots:9,reg:false},
+    {id:4,type:"JPO",name:"JPO Campus Sud",d:"2027-01-23",h:4,place:"Hall principal",bonus:true,spots:11,reg:false}
+  ],
+  past:[
+    {name:"Forum Entreprises",d:"2026-11-14",cr:6},
+    {name:"JPO Campus Nord",d:"2026-10-17",cr:4},
+    {name:"Journée d'intégration",d:"2026-09-12",cr:4}
+  ],
+  codes:{"FORUM-4821":{evId:2},"JPO-7730":{evId:1},"SALON-1194":{evId:3}},
+  evFilter:'Tous',
+  used:new Set(["JPO-1002"]),
+  draws:[
+    {id:'big',name:"Trottinette électrique",when:"Tirage le 30 juin 2027",price:3,total:118,mine:2,qty:1},
+    {id:'month',name:"Écouteurs sans fil",when:"Lot du mois · tirage le 30 nov.",price:2,total:41,mine:0,qty:1}
+  ],
+  mode:'weighted',
+  pickups:[{who:"Inès B.",what:"Carte cadeau 20 €",code:"RET-2207"},{who:"Yanis T.",what:"Sweat de l'équipe",code:"RET-2213"}],
+  gifts:84, hours:1486,
+  people:[
+    {n:"Inès B.",y:42,m:12,c:"#3C7DFF"},{n:"Yanis T.",y:38,m:9,c:"#1FA586"},{n:"Chloé M.",y:31,m:10,c:"#E0569B"},
+    {n:"Hugo L.",y:27,m:4,c:"#8A5CF6"},{n:"Sarah K.",y:24,m:6,c:"#F2B000"},{n:"Mehdi A.",y:21,m:5,c:"#0EA5C6"},
+    {n:"Emma R.",y:18,m:0,c:"#FF6B2C"},{n:"Lucas P.",y:15,m:4,c:"#64748B"},{n:"Léa M. (toi)",y:14,m:6,c:"#FF6B2C",me:true},
+    {n:"Noah D.",y:11,m:2,c:"#10B981"}
+  ]
+};
+
+/* ---------- Circuit ---------- */
+const D="M50 318 L235 318 C300 318 300 238 235 238 L105 238 C40 238 40 158 105 158 L235 158 C300 158 300 78 235 78 L80 78";
+['road-edge','road','center'].forEach(id=>$('#'+id).setAttribute('d',D));
+const road=$('#road'), L=road.getTotalLength();
+const done=$('#done'); done.setAttribute('d',D); done.setAttribute('stroke-dasharray',`0 ${L}`);
+const P=f=>road.getPointAtLength(L*Math.min(Math.max(f,0),1));
+// ligne d'arrivée
+(function(){const a=P(0),z=P(1);
+ $('#finish').innerHTML=`
+  <rect x="${a.x+10}" y="${a.y-15}" width="5" height="30" fill="#fff"/><rect x="${a.x+10}" y="${a.y-15}" width="5" height="30" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="${a.x}" cy="${a.y}" r="12" fill="var(--ink)" stroke="var(--paper)" stroke-width="3"/>
+  <text x="${a.x}" y="${a.y+4}" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="11" fill="var(--paper)">0</text>
+  <rect x="${a.x-24}" y="${a.y+19}" width="62" height="17" rx="8.5" fill="var(--ink)"/>
+  <text x="${a.x+7}" y="${a.y+31}" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="9.5" letter-spacing=".6" fill="var(--paper)">DÉPART</text>
+  <line x1="${z.x-14}" y1="${z.y-10}" x2="${z.x-14}" y2="${z.y-52}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="${z.x-13}" y="${z.y-52}" width="28" height="18" fill="url(#chk)" stroke="var(--ink)" stroke-width="1"/>
+  <text x="${z.x+20}" y="${z.y-38}" font-family="Figtree" font-weight="800" font-size="9.5" letter-spacing=".6" fill="var(--ink)">ARRIVÉE</text>`;})();
+function drawMilestones(){
+  $('#milestones').innerHTML=S.tiers.map(t=>{
+    const p=P(t.c/MAX); const reached=S.pts>=t.c;
+    const fill=reached?'var(--accent)':'#fff';
+    const out=t.stock<=3&&!reached?'var(--danger)':'var(--ink)';
+    return `<g transform="translate(${p.x} ${p.y})">
+      <circle r="13" fill="${fill}" stroke="${out}" stroke-width="3"/>
+      ${reached?'<path d="M-5 0 l3.5 3.5 L5 -4" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+               :'<rect x="-6" y="-3" width="12" height="9" rx="1.5" fill="#1B1C22"/><rect x="-7" y="-6" width="14" height="4" rx="1" fill="#1B1C22"/><rect x="-1" y="-6" width="2" height="12" fill="#fff"/>'}
+      <rect x="-12" y="-31" width="24" height="15" rx="7.5" fill="var(--paper)" stroke="var(--line)"/><text y="-20" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="10.5" fill="var(--ink)">${t.c}</text></g>`;
+  }).join('');
+}
+// Kart : mascotte « Turbo », casque rond et visière
+const KART=`<g>
+  <ellipse cx="0" cy="11" rx="17" ry="4" fill="#000" opacity=".18"/>
+  <rect x="-16" y="-2" width="32" height="12" rx="6" fill="var(--sky)" stroke="#fff" stroke-width="1.5"/>
+  <rect x="-18" y="6" width="8" height="8" rx="3" fill="#1B2340"/><rect x="10" y="6" width="8" height="8" rx="3" fill="#1B2340"/>
+  <rect x="-18" y="-6" width="7" height="6" rx="2" fill="#1B2340"/><rect x="11" y="-6" width="7" height="6" rx="2" fill="#1B2340"/>
+  <circle cx="-2" cy="-8" r="9" fill="#F5C24C" stroke="#1B1C22" stroke-width="1.5"/><path d="M-2 -12 h9 a3 3 0 0 1 0 6 h-9z" fill="#1B1C22"/>
+  <rect x="-11" y="-11" width="3" height="6" rx="1.5" fill="#fff"/>
+  <text x="-6" y="7" font-family="Lilita One" font-size="8" fill="#fff">14</text></g>`;
+let kartF=0;
+function placeKart(f){
+  const a=P(f), b=P(f+.004);
+  let ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+  const flip=Math.abs(ang)>90;
+  $('#kart').setAttribute('transform',`translate(${a.x} ${a.y-4}) rotate(${flip?ang+180:ang}) scale(${flip?-1:1},1)`);
+  done.setAttribute('stroke-dasharray',`${L*f} ${L}`);
+}
+$('#kart').innerHTML=KART;
+function moveKart(to){
+  const from=kartF, t0=performance.now(), dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1100;
+  $('#kart text').textContent=S.pts;
+  (function step(t){const k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,3);kartF=from+(to-from)*e;placeKart(kartF);if(k<1)requestAnimationFrame(step);})(t0);
+}
+
+/* ---------- Rendu ---------- */
+const fmtD=d=>{const x=new Date(d+'T12:00');return{d:x.getDate(),m:x.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),w:x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};};
+function renderTop(){
+  $('#pPts').textContent=S.pts; $('#pWal').textContent=S.wallet;
+  const nxt=S.tiers.find(t=>t.c>S.pts);
+  if(nxt){
+    $('#nextBar').style.width=(S.pts/nxt.c*100)+'%';
+    $('#nextTxt').textContent=`${S.pts} / ${nxt.c}`;
+    const r=nxt.c-S.pts; $('#nextChip').textContent=`Plus que ${r} crédit${r>1?'s':''} · ${nxt.name}`;
+  } else {$('#nextBar').style.width='100%';$('#nextTxt').textContent='50 / 50';$('#nextChip').textContent='Circuit bouclé !';}
+}
+function renderTiers(){
+  $('#tiers').innerHTML=S.tiers.map((t,i)=>{
+    const reached=S.pts>=t.c;
+    let act;
+    if(t.claimed) act=`<span class="chip m">Réclamé</span>`;
+    else if(reached && t.stock>0) act=`<button class="btn" data-claim="${i}" style="padding:8px 12px">Réclamer</button>`;
+    else if(t.stock===0) act=`<span class="chip">Épuisé</span>`;
+    else act=`<span class="chip g">${t.c-S.pts} à faire</span>`;
+    return `<div class="tier ${t.claimed?'done':''} ${!reached?'lock':''}">
+      <div class="n">${t.c}</div>
+      <div style="min-width:0"><div class="t">${t.name}</div>
+      <div class="s"><span class="${t.stock<=3?'low':''}">Il reste ${t.stock} lot${t.stock>1?'s':''}</span> sur ${t.total}</div>
+      <div class="row" style="gap:8px;margin-top:6px;flex-wrap:nowrap"><div class="bar" style="height:6px"><b style="width:${Math.min(S.pts/t.c,1)*100}%"></b></div><span class="s" style="white-space:nowrap;font-variant-numeric:tabular-nums">${Math.min(S.pts,t.c)} / ${t.c}</span></div></div>${act}</div>`;
+  }).join('');
+}
+function renderEvents(){
+  $('#evFilters').innerHTML=['Tous','JPO','Forum','Salon'].map(f=>`<button class="btn ${S.evFilter===f?'':'ghost'}" data-evf="${f}" style="padding:6px 12px;font-size:13px;border-radius:999px">${f==='Tous'?f:f+'s'}</button>`).join('');
+  const shown=S.events.filter(e=>!e.done&&(S.evFilter==='Tous'||e.type===S.evFilter));
+  $('#evList').innerHTML=shown.length?'':'<div class="sub">Aucun événement à venir dans cette catégorie.</div>';
+  $('#evList').innerHTML+=shown.map(e=>{
+    const f=fmtD(e.d), cr=e.h*(e.bonus?2:1);
+    return `<div class="card ev"><div class="date"><b>${f.d}</b><small>${f.m}</small></div>
+      <div style="min-width:0"><div class="lbl">${e.type}</div><h3>${e.name}</h3><div class="meta">${f.w} · ${e.h} h · ${e.place}</div>
+      <div class="row" style="margin-bottom:10px"><span class="chip a">+${cr} crédits</span>${e.bonus?'<span class="chip g">Bénévoles recherchés ×2</span>':''}<span class="chip s">${e.spots} places</span></div>
+      ${e.reg?`<div class="row sb"><span class="chip m">Inscrit·e · crédits à la présence</span><button class="btn ghost" data-unreg="${e.id}" style="padding:6px 10px;font-size:12.5px">Se désinscrire</button></div>`
+             :`<button class="btn" data-reg="${e.id}" style="width:100%">Je m'inscris</button>`}</div></div>`;
+  }).join('');
+  $('#pastList').innerHTML=S.past.map(p=>{const f=fmtD(p.d);return `<div class="card row sb"><div><b style="font-size:14px">${p.name}</b><div class="sub" style="margin:0">${f.w}</div></div><span class="chip m">Présence validée · +${p.cr}</span></div>`}).join('');
+}
+function renderDraws(){
+  const modeTxt=S.mode==='weighted'?"Tirage pondéré : chaque ticket est une chance.":"Le plus gros acheteur gagne à la clôture.";
+  $('#draws').innerHTML=S.draws.map(d=>{
+    const pct=d.mine? (d.mine/d.total*100):0;
+    const can=S.wallet>=d.price*d.qty;
+    return `<div class="lot"><span class="chip a">${d.id==='big'?'Gros lot':'Lot du mois'}</span>
+      <h3>${d.name}</h3><div class="sub" style="margin:0">${d.when} · ${d.price} crédits le ticket</div>
+      <div class="odds"><div><b>${d.mine}</b><small>mes tickets</small></div><div><b>${d.total}</b><small>vendus</small></div><div><b>${pct.toFixed(1).replace('.',',')} %</b><small>mes chances</small></div></div>
+      <div class="row sb"><div class="stepper"><button data-dq="${d.id}:-1" aria-label="Moins">−</button><span>${d.qty}</span><button data-dq="${d.id}:1" aria-label="Plus">+</button></div>
+      <button class="btn" data-buy="${d.id}" ${can?'':'disabled'}>Acheter · ${d.price*d.qty} C</button></div>
+      <div class="row sb" style="margin-top:8px;font-size:13px"><span style="color:var(--muted)">Après cet achat</span><b>${S.mode==='weighted'?`${d.mine+d.qty} chance${d.mine+d.qty>1?'s':''} sur ${d.total+d.qty}`:`${d.mine+d.qty} tickets (meneur : 22)`}</b></div>
+      ${can?'':'<div class="sub" style="margin:8px 0 0">Pas assez de crédits. Participe à un événement pour en gagner.</div>'}
+      <div class="sub" style="margin:8px 0 0">${modeTxt}</div></div>`;
+  }).join('') + `<div class="card" style="font-size:13px;color:var(--muted)">Tickets achetés uniquement avec des crédits gagnés en bénévolat. Aucun paiement en argent. Règlement complet dans le profil.</div>`;
+}
+function renderRank(){
+  const k=S.period==='year'?'y':'m';
+  const me=S.people.find(p=>p.me); me.y=S.pts;
+  const list=[...S.people].sort((a,b)=>b[k]-a[k]);
+  const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+  const rk=list.findIndex(p=>p.me)+1; $('#myRank').textContent=`Tu es ${rk}${rk===1?'er':'e'}`;
+  const order=[1,0,2], hs=[70,96,54], cols=['#9AA3BF','var(--gold)','#C98A53'];
+  $('#podium').innerHTML=order.map((i,j)=>{const p=list[i];return `<div class="pod"><div class="av" style="background:${p.c}">${ini(p.n)}</div><div class="nm">${p.n}</div><div class="pt">${p[k]} pts</div><div class="blk" style="height:${hs[j]}px;background:${cols[j]}">${i+1}</div></div>`}).join('');
+  $('#lb').innerHTML=list.slice(3).map((p,i)=>`<div class="r ${p.me?'me':''}"><span class="rk">${i+4}</span><span class="av" style="background:${p.c}">${ini(p.n)}</span><b style="font-size:14px">${p.n}</b><span style="font-weight:800">${p[k]}</span></div>`).join('');
+}
+const BADGE=(c,inner)=>`<svg class="ic" viewBox="0 0 40 40"><path d="M20 2l15 8v12c0 8-7 14-15 16C12 36 5 30 5 22V10z" fill="${c}"/>${inner}</svg>`;
+function renderProfile(){
+  $('#profH').textContent=S.pts+' h'; $('#profE').textContent=S.past.length;
+  const jpo=S.past.filter(p=>p.name.startsWith('JPO')).length;
+  const b=[
+    {n:"Premier tour",d:"Premier événement couru",ok:true,c:"#3C7DFF",i:'<text x="20" y="26" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#fff">1</text>'},
+    {n:"Double tour",d:"2 événements le même mois",ok:true,c:"#1FA586",i:'<text x="20" y="26" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#fff">×2</text>'},
+    {n:"Fidèle des JPO",d:`Présent·e à toutes les JPO · ${jpo}/3`,ok:jpo>=3,c:"#FF6B2C",i:'<path d="M13 20l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+    {n:"Bénévole le plus présent",d:"N°1 du classement du mois",ok:false,c:"#F2B000",i:'<path d="M12 26l2-10 6 5 6-5 2 10z" fill="#fff"/>'},
+    {n:"Bénévole exemplaire",d:"Attribué par l'équipe",ok:false,c:"#8A5CF6",i:'<path d="M20 11l2.6 5.4 5.9.8-4.3 4.1 1 5.8L20 24.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="#fff"/>'},
+    {n:"Pilote de l'année",d:"Circuit bouclé (50 points)",ok:S.pts>=50,c:"#E0569B",i:'<rect x="13" y="13" width="14" height="14" fill="#fff"/><rect x="13" y="13" width="7" height="7" fill="#1B2340"/><rect x="20" y="20" width="7" height="7" fill="#1B2340"/>'}
+  ];
+  $('#badges').innerHTML=b.map(x=>`<div class="badge ${x.ok?'':'lock'}">${BADGE(x.c,x.i)}<b>${x.n}</b><small>${x.d}</small></div>`).join('');
+  const cl=S.tiers.filter(t=>t.claimed);
+  $('#myClaims').innerHTML=cl.length?cl.map(t=>`<div class="card row sb"><div><b style="font-size:14px">${t.name}</b><div class="sub" style="margin:0">À présenter au stand BDE</div></div><span class="chip s" style="font-family:ui-monospace,monospace">${t.code}</span></div>`).join(''):'<div class="sub">Aucun lot en attente.</div>';
+}
+function renderAdmin(){
+  $('#aHours').textContent=S.hours.toLocaleString('fr-FR'); $('#aGifts').textContent=S.gifts;
+  renderQueue();
+  $('#stockTbl').innerHTML='<tr><th>Palier</th><th>Lot</th><th>Stock</th></tr>'+S.tiers.map(t=>`<tr><td>${t.c}</td><td>${t.name}</td><td class="${t.stock<=3?'low':''}">${t.stock} / ${t.total}</td></tr>`).join('');
+  $('#pickups').innerHTML=S.pickups.length?S.pickups.map((p,i)=>`<div class="card row sb"><div><b style="font-size:14px">${p.who}</b><div class="sub" style="margin:0">${p.what} · <span style="font-family:ui-monospace,monospace">${p.code}</span></div></div><button class="btn ok" data-give="${i}" style="padding:8px 12px">Remis</button></div>`).join(''):'<div class="sub">Tout est remis.</div>';
+}
+function renderAll(){renderTop();renderTiers();drawMilestones();renderEvents();renderDraws();renderRank();renderProfile();renderAdmin();}
+
+/* ---------- Navigation ---------- */
+function go(s){
+  S.screen=s;
+  $$('.view').forEach(v=>v.hidden=v.id!=='s-'+s);
+  $$('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.s===s)||b.removeAttribute('aria-current'));
+  $$('#nav button').forEach(b=>{if(b.dataset.s===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $('#s-'+s).scrollTop=0; if(s==='scan')renderPhoto();
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s);});
+$('#avatarBtn').addEventListener('click',()=>go('profile'));
+$('#avatarBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go('profile');}});
+function setView(v){
+  S.view=v; $('#v-student').setAttribute('aria-pressed',v==='student'); $('#v-admin').setAttribute('aria-pressed',v==='admin');
+  $('#nav').hidden=v==='admin'; $('#pills').style.visibility=v==='admin'?'hidden':'visible';
+  $('#avatarBtn').textContent=v==='admin'?'BDE':'LM';
+  if(v==='admin'){renderAdmin();$$('.view').forEach(x=>x.hidden=x.id!=='s-admin');} else go(S.screen==='admin'?'piste':S.screen);
+}
+$('#v-student').onclick=()=>setView('student'); $('#v-admin').onclick=()=>setView('admin');
+
+let tt; function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200);}
+
+/* ---------- Actions ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-claim],[data-reg],[data-unreg],[data-dq],[data-buy],[data-give],[data-code],[data-evf],[data-approve],[data-q]'); if(!t)return;
+  if(t.dataset.claim){const x=S.tiers[+t.dataset.claim];x.claimed=true;x.stock--;x.code='RET-'+(2300+Math.floor(Math.random()*600));
+    S.pickups.push({who:"Léa M.",what:x.name,code:x.code});
+    toast(`🎁 ${x.name} réclamé ! Code de retrait <b>${x.code}</b>`);renderAll();}
+  if(t.dataset.reg){const ev=S.events.find(x=>x.id==t.dataset.reg);ev.reg=true;ev.spots--;toast(`Inscription confirmée pour ${ev.name}. Les crédits arrivent quand ta présence est validée.`);renderEvents();}
+  if(t.dataset.unreg){const ev=S.events.find(x=>x.id==t.dataset.unreg);ev.reg=false;ev.spots++;renderEvents();}
+  if(t.dataset.dq){const[id,d]=t.dataset.dq.split(':');const dr=S.draws.find(x=>x.id===id);dr.qty=Math.max(1,Math.min(20,dr.qty+ +d));renderDraws();}
+  if(t.dataset.buy){const dr=S.draws.find(x=>x.id===t.dataset.buy);const cost=dr.price*dr.qty;if(S.wallet<cost)return;
+    S.wallet-=cost;dr.mine+=dr.qty;dr.total+=dr.qty;toast(`🎟️ ${dr.qty} ticket${dr.qty>1?'s':''} pour « ${dr.name} ». Ton kart garde sa place.`);dr.qty=1;renderTop();renderDraws();}
+  if(t.dataset.evf){S.evFilter=t.dataset.evf;renderEvents();}
+  if(t.dataset.approve){approveMine(+t.dataset.approve,true);}
+  if(t.dataset.q){const[id,ok]=t.dataset.q.split(':');
+    if(id[0]==='m'){approveMine(+id.slice(1),ok==='1');}
+    else{const i=S.queueOthers.findIndex(x=>x.id===id);const q=S.queueOthers.splice(i,1)[0];if(ok==='1')S.hours+=q.cr;renderAdmin();toast(ok==='1'?`Présence de ${q.who} validée.`:`Photo de ${q.who} refusée, demande de nouvelle photo envoyée.`);}}
+  if(t.dataset.give){S.pickups.splice(+t.dataset.give,1);S.gifts++;renderAdmin();}
+});
+
+
+$$('#r-month,#r-year').forEach(b=>b.onclick=()=>{S.period=b.id==='r-year'?'year':'month';$('#r-year').setAttribute('aria-pressed',S.period==='year');$('#r-month').setAttribute('aria-pressed',S.period!=='year');renderRank();});
+
+/* ---------- Photos de présence ---------- */
+function samplePhoto(label,skin,hair,shirt,bg){
+  const c=document.createElement('canvas');c.width=320;c.height=400;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,320,400);
+  x.fillStyle='#16171B';x.fillRect(20,30,280,64);x.fillStyle='#F5C24C';x.font='bold 26px Figtree, sans-serif';x.textAlign='center';x.fillText(label,160,72);
+  x.fillStyle='rgba(255,255,255,.55)';x.fillRect(20,110,90,150);x.fillRect(220,120,80,140);
+  x.fillStyle=shirt;x.beginPath();x.ellipse(160,420,130,110,0,0,Math.PI*2);x.fill();
+  x.fillStyle=skin;x.fillRect(140,270,40,40);x.beginPath();x.ellipse(160,225,62,74,0,0,Math.PI*2);x.fill();
+  x.fillStyle=hair;x.beginPath();x.ellipse(160,175,66,42,0,Math.PI,Math.PI*2);x.fill();x.fillRect(94,170,16,50);x.fillRect(210,170,16,50);
+  x.fillStyle='#16171B';x.beginPath();x.arc(138,222,6,0,7);x.arc(182,222,6,0,7);x.fill();
+  x.strokeStyle='#16171B';x.lineWidth=4;x.lineCap='round';x.beginPath();x.arc(160,245,20,.2*Math.PI,.8*Math.PI);x.stroke();
+  return c.toDataURL('image/jpeg',.8);
+}
+let draft=null; let subId=1;
+S.subs=[];
+S.queueOthers=[
+  {id:'o1',who:"Yanis T.",ev:"Forum Alternance",cr:6,img:samplePhoto('FORUM ALTERNANCE','#C68B59','#2B1B10','#2F55D4','#DCE6F5'),at:"Aujourd'hui, 11:42"},
+  {id:'o2',who:"Chloé M.",ev:"Forum Alternance",cr:6,img:samplePhoto('','#F1C7A5','#7A4A1E','#E0569B','#E9E4DA'),at:"Aujourd'hui, 12:05",warn:"Stand non visible ?"}
+];
+function myEvents(){return S.events.filter(e=>e.reg&&!e.done&&!S.subs.some(x=>x.evId===e.id&&x.status==='pending'));}
+function renderPhoto(){
+  const evs=myEvents();
+  $('#pEvent').innerHTML=evs.map(e=>`<option value="${e.id}">${e.name} · ${fmtD(e.d).d} ${fmtD(e.d).m}</option>`).join('');
+  $('#pNoEvent').hidden=evs.length>0;
+  $('#pNoEvent').innerHTML=S.subs.some(x=>x.status==='pending')?"<b>Photo en attente de vérification.</b><br>Pour valider un autre événement, inscris-toi d'abord dans l'onglet Événements.":"<b>Aucun événement à valider.</b><br>Inscris-toi d'abord dans l'onglet Événements.";
+  $('#pNoEvent').className='result '+(S.subs.some(x=>x.status==='pending')?'ok':'ko');
+  ['#pDrop','#pRgpd','#pSample','#pSend'].forEach(id=>$(id).hidden=!evs.length); $('#pEvent').parentElement.hidden=!evs.length;
+  $('#pImg').hidden=!draft; $('#pImg').src=draft||''; $('.ph-empty').hidden=!!draft; $('#pDrop').classList.toggle('has',!!draft);
+  $('#pSend').disabled=!draft||!evs.length;
+  const st={pending:'<span class="chip s">En attente</span>',ok:c=>`<span class="chip m">Validée · +${c}</span>`,ko:'<span class="chip" style="background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)">Refusée</span>'};
+  $('#pList').innerHTML=S.subs.length?S.subs.map(x=>{const e=S.events.find(v=>v.id===x.evId);
+    return `<div class="card sub-item">${x.img?`<img src="${x.img}" alt="">`:'<span style="width:56px;height:70px;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2">Photo<br>supprimée</span>'}<div style="min-width:0"><b style="font-size:14px">${e.name}</b><div class="sub" style="margin:0">${x.status==='ko'?'Visage ou stand pas assez visible. Reprends une photo.':x.status==='ok'?'Présence confirmée par l\'équipe':'Envoyée '+x.at}</div></div>${x.status==='ok'?st.ok(x.cr):st[x.status]}</div>`}).join('')
+    :'<div class="sub">Aucune photo envoyée pour l\'instant.</div>';
+}
+$('#pFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{draft=rd.result;renderPhoto();};rd.readAsDataURL(f);e.target.value='';});
+$('#pSample').onclick=()=>{draft=samplePhoto('FORUM ALTERNANCE','#E8B992','#3A2414','#F5C24C','#E6EEDF');renderPhoto();};
+$('#pSend').onclick=()=>{
+  const ev=S.events.find(x=>x.id==$('#pEvent').value); if(!ev||!draft)return;
+  const sub={id:subId++,evId:ev.id,img:draft,status:'pending',cr:ev.h*(ev.bonus?2:1),at:"à l'instant"};
+  S.subs.unshift(sub); draft=null;
+  $('#pResult').innerHTML=`<div class="result ok"><b>Photo envoyée.</b> L'équipe la vérifie, tu reçois une notification dès que tes ${sub.cr} crédits sont validés.<div style="margin-top:8px"><button class="btn ghost" data-approve="${sub.id}" style="padding:6px 10px;font-size:12.5px">Démo : valider comme l'équipe</button></div></div>`;
+  renderPhoto(); renderQueue();
+};
+function approveMine(id,ok){
+  const sub=S.subs.find(x=>x.id==id); if(!sub||sub.status!=='pending')return;
+  const ev=S.events.find(x=>x.id===sub.evId);
+  if(!ok){sub.status='ko';renderPhoto();renderQueue();toast(`Photo refusée pour ${ev.name}. Reprends un selfie avec le stand visible.`);return;}
+  sub.status='ok'; ev.done=true; sub.img=null;
+  const before=S.pts; S.pts+=sub.cr; S.wallet+=sub.cr; S.hours+=sub.cr;
+  S.past.unshift({name:ev.name,d:ev.d,cr:sub.cr});
+  renderAll(); renderPhoto(); $('#pResult').innerHTML='';
+  const newly=S.tiers.find(t=>t.c>before&&t.c<=S.pts), nxt=S.tiers.find(t=>t.c>S.pts);
+  if(S.view==='admin'){toast(`Présence de Léa M. validée : +${sub.cr} crédits.`);moveKart(Math.min(S.pts/MAX,1));return;}
+  go('piste'); moveKart(Math.min(S.pts/MAX,1));
+  setTimeout(()=>toast(newly?`🏁 Présence validée, +${sub.cr} ! Palier ${newly.c} atteint : ${newly.name} à réclamer.`:nxt?`Présence validée, +${sub.cr} ! Plus que ${nxt.c-S.pts} crédit${nxt.c-S.pts>1?'s':''} avant « ${nxt.name} ».`:'Circuit bouclé, bravo !'),900);
+}
+function renderQueue(){
+  const mine=S.subs.filter(x=>x.status==='pending').map(x=>({id:'m'+x.id,who:"Léa M.",ev:S.events.find(e=>e.id===x.evId).name,cr:x.cr,img:x.img,at:"À l'instant"}));
+  const all=[...mine,...S.queueOthers];
+  $('#qCount').textContent=all.length+' en attente';
+  $('#queue').innerHTML=all.length?all.map(q=>`<div class="card q-item"><img src="${q.img}" alt="Selfie de ${q.who}"><div style="min-width:0"><b style="font-size:14px">${q.who}</b><div class="sub" style="margin:0 0 6px">${q.ev} · ${q.at}<br>+${q.cr} crédits si validée</div>${q.warn?`<div class="chip" style="background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);margin-bottom:6px">${q.warn}</div>`:''}<div class="row"><button class="btn ok" data-q="${q.id}:1" style="padding:7px 12px">Valider</button><button class="btn ghost" data-q="${q.id}:0" style="padding:7px 12px">Refuser</button></div></div></div>`).join('')
+    :'<div class="sub">Aucune photo à vérifier.</div>';
+}
+$('#newEv').addEventListener('submit',e=>{e.preventDefault();
+  const id=Date.now();S.events.push({id,name:$('#nName').value||'Nouvel événement',d:$('#nDate').value||'2027-02-06',h:Math.max(1,+$('#nDur').value||1),place:"Lieu à préciser",bonus:$('#nBonus').checked,spots:20,reg:false});
+  S.events.sort((a,b)=>a.d.localeCompare(b.d));renderEvents();renderAdmin();$('#drawOut').innerHTML='';
+  const o=document.createElement('div');o.className='result ok';o.innerHTML='<b>Événement publié.</b> Il apparaît dans l\'onglet Événements des étudiants.';e.target.appendChild(o);setTimeout(()=>o.remove(),3500);
+});
+$$('input[name="mode"]').forEach(r=>r.onchange=()=>{S.mode=r.value;renderDraws();});
+$('#drawBtn').onclick=()=>{
+  const pool=[{n:"Inès B.",t:14},{n:"Yanis T.",t:22},{n:"Chloé M.",t:9},{n:"Hugo L.",t:6},{n:"Léa M.",t:S.draws[0].mine},{n:"Autres",t:Math.max(0,S.draws[0].total-51-S.draws[0].mine)}];
+  let w;
+  if(S.mode==='top'){w=pool.filter(p=>p.n!=='Autres').sort((a,b)=>b.t-a.t)[0];}
+  else{let r=Math.random()*pool.reduce((s,p)=>s+p.t,0);w=pool.find(p=>(r-=p.t)<0)||pool[0];if(w.n==='Autres')w={n:"Mehdi A.",t:3};}
+  $('#drawOut').innerHTML=`<div class="result ok"><b>Gagnant·e : ${w.n}</b> (${w.t} ticket${w.t>1?'s':''})<br><small>${S.mode==='top'?'Plus grand nombre de tickets à la clôture.':'Tirage pondéré sur '+S.draws[0].total+' tickets.'} Simulation, rien n'est envoyé.</small></div>`;
+};
+
+$('#resetBtn').onclick=()=>location.reload();
+renderAll(); renderPhoto(); kartF=S.pts/MAX; placeKart(kartF);
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
