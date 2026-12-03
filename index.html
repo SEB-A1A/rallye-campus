@@ -42,6 +42,7 @@
   --phone:#05060A; --screen:#121317; color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
@@ -200,6 +201,30 @@ h2.sc{font-family:var(--f-display);font-weight:400;font-size:24px;margin:4px 0 2
 .radio{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:8px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer}
 .radio:has(input:checked){border-color:var(--accent);background:var(--soft-accent)}
 
+/* Admin v2 */
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:10px}
+.todo{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer}
+.todo b{display:block;font-size:14px}.todo small{color:var(--muted);font-size:12.5px}
+.tdot{width:10px;height:10px;border-radius:50%}.tdot.a{background:var(--accent)}.tdot.s{background:var(--sky)}.tdot.d{background:var(--danger)}
+.mchart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;height:150px}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0}
+.mtrack{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0;border-bottom:1px solid var(--line)}
+.mbar{width:64%;background:var(--accent);border-radius:6px 6px 0 0}
+.mcol.cur .mbar{background:repeating-linear-gradient(45deg,var(--accent) 0 6px,var(--soft-accent) 6px 12px)}
+.mval{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.mlab{font-size:11.5px;color:var(--muted)}
+.regs{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.search{width:100%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 14px var(--f-body);margin-bottom:10px}
+.person{padding:0;overflow:hidden}
+.prow{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;background:transparent;border:0;padding:12px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.prow .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff}
+.prow b{display:block;font-size:14px}.prow small{color:var(--muted);font-size:12.5px}
+.pdet{padding:10px 12px 12px;border-top:1px solid var(--line);font-size:14px}
+.mono{font-family:ui-monospace,Menlo,monospace}
+.nav button{position:relative}
+.nb{position:absolute;top:0;left:calc(50% + 4px);min-width:17px;height:17px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.todo:focus-visible,.prow:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
 /* Notes */
 .notes{display:flex;flex-direction:column;gap:16px;min-width:0}
 .note{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
@@ -356,7 +381,7 @@ header.top,.notes,.status{display:none!important}
         </section>
 
         <!-- ===== ADMIN ===== -->
-        <section class="view" id="s-admin" hidden>
+        <section class="view" id="s-a-dash" hidden>
           <button class="btn ghost" style="padding:6px 12px;font-size:13px;margin-bottom:8px" onclick="document.getElementById('v-student').click()">← Vue étudiant</button>
           <h2 class="sc">Espace organisateur</h2>
           <p class="sub">BDE &amp; service communication · saison 2026-2027</p>
@@ -366,29 +391,60 @@ header.top,.notes,.status{display:none!important}
             <div class="stat"><b>78 %</b><small>inscrits venus sur place</small></div>
             <div class="stat"><b id="aGifts">84</b><small>lots remis</small></div>
           </div>
+          <div class="lbl" style="margin:18px 0 8px">À faire</div>
+          <div class="stack" id="aTodo"></div>
+          <div class="lbl" style="margin:18px 0 8px">Heures validées par mois</div>
+          <div class="card"><div class="mchart" id="aChart"></div></div>
+        </section>
 
-          <div class="row sb" style="margin:18px 0 8px"><span class="lbl">Photos à vérifier</span><span class="chip a" id="qCount">0</span></div>
-          <div class="stack" id="queue"></div>
-
-          <div class="lbl" style="margin:18px 0 8px">Créer un événement</div>
-          <form class="card stack" id="newEv">
+        <section class="view" id="s-a-events" hidden>
+          <div class="row sb"><h2 class="sc">Événements</h2><button class="btn sm" id="aNewBtn">+ Créer</button></div>
+          <p class="sub">Suis les inscriptions et relance quand il manque du monde.</p>
+          <form class="card stack" id="newEv" hidden style="margin-bottom:10px">
             <div class="field">Nom<input id="nName" value="JPO Campus Ouest"></div>
             <div class="grid2">
+              <div class="field">Type<select id="nType"><option>JPO</option><option>Forum</option><option>Salon</option></select></div>
               <div class="field">Date<input id="nDate" type="date" value="2027-02-06"></div>
-              <div class="field">Durée (h)<input id="nDur" type="number" value="5" min="1" max="12"></div>
             </div>
-            <label class="radio"><input type="checkbox" id="nBonus" checked> <span><b>Bénévoles recherchés</b><br><small style="color:var(--muted)">Crédits ×2 pour attirer du monde</small></span></label>
-            <button class="btn" type="submit">Publier l'événement</button>
+            <div class="grid2">
+              <div class="field">Durée (h)<input id="nDur" type="number" value="5" min="1" max="12"></div>
+              <div class="field">Bénévoles recherchés<input id="nNeed" type="number" value="12" min="1" max="200"></div>
+            </div>
+            <div class="field">Lieu<input id="nPlace" value="Hall principal"></div>
+            <label class="radio"><input type="checkbox" id="nBonus" checked> <span><b>Bonus ×2</b><br><small style="color:var(--muted)">Double les crédits pour attirer du monde</small></span></label>
+            <div class="row"><button class="btn" type="submit">Publier l'événement</button><button class="btn ghost" type="button" id="nCancel">Annuler</button></div>
           </form>
+          <div class="stack" id="aEvList"></div>
+        </section>
 
-          <div class="lbl" style="margin:18px 0 8px">Lots et stocks</div>
-          <div class="card"><table class="tbl" id="stockTbl"></table></div>
+        <section class="view" id="s-a-photos" hidden>
+          <div class="row sb"><h2 class="sc">Photos</h2><span class="chip a" id="qCount">0</span></div>
+          <p class="sub">Vérifie que le visage et le stand sont visibles. La photo est supprimée dès ta décision.</p>
+          <div class="stack" id="queue"></div>
+          <div class="lbl" style="margin:18px 0 8px">Décisions récentes</div>
+          <div class="stack" id="qHist"></div>
+        </section>
 
-          <div class="lbl" style="margin:18px 0 8px">Lots à remettre</div>
-          <div class="stack" id="pickups"></div>
+        <section class="view" id="s-a-people" hidden>
+          <h2 class="sc">Bénévoles</h2>
+          <p class="sub">Touche un bénévole pour corriger ses crédits ou lui attribuer un badge.</p>
+          <input id="aSearch" class="search" placeholder="Rechercher un bénévole" aria-label="Rechercher un bénévole" autocomplete="off">
+          <div class="stack" id="aPeople"></div>
+          <button class="btn ghost" id="aExport" style="width:100%;margin-top:12px">Exporter la liste (CSV)</button>
+        </section>
 
-          <div class="lbl" style="margin:18px 0 8px">Règle du tirage au sort</div>
+        <section class="view" id="s-a-lots" hidden>
+          <h2 class="sc">Lots</h2>
+          <p class="sub">Remise des lots, stocks et tirage au sort.</p>
+          <div class="lbl" style="margin-bottom:6px">Remettre un lot</div>
+          <form class="codein" id="giveForm"><input id="giveCode" placeholder="CODE DE RETRAIT" autocomplete="off" aria-label="Code de retrait"><button class="btn" type="submit">Vérifier</button></form>
+          <div id="giveOut" style="margin-top:8px"></div>
+          <div class="stack" id="pickups" style="margin-top:8px"></div>
+          <div class="lbl" style="margin:18px 0 8px">Stocks par palier</div>
+          <div class="stack" id="stockList"></div>
+          <div class="lbl" style="margin:18px 0 8px">Tirage au sort</div>
           <div class="card stack">
+            <div class="sub" id="drawInfo" style="margin:0"></div>
             <label class="radio"><input type="radio" name="mode" value="weighted" checked> <span><b>Tirage pondéré</b><br><small style="color:var(--muted)">Chaque ticket = une chance. Plus tu en as, plus tu as de chances.</small></span></label>
             <label class="radio"><input type="radio" name="mode" value="top"> <span><b>Le plus gros acheteur gagne</b><br><small style="color:var(--muted)">Celui qui a le plus de tickets à la clôture remporte le lot.</small></span></label>
             <button class="btn ghost" id="drawBtn">Lancer le tirage « Trottinette électrique »</button>
@@ -403,6 +459,13 @@ header.top,.notes,.status{display:none!important}
           <button data-s="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 9v10" stroke-dasharray="2 2"/></svg>Boutique</button>
           <button data-s="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21V11H3v10zM15 21V5H9v16zM21 21v-7h-5v7z"/></svg>Classement</button>
         </nav>
+        <nav class="nav" id="anav" aria-label="Navigation organisateur" hidden>
+          <button data-a="dash" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
+          <button data-a="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Événements</button>
+          <button data-a="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos<span class="nb" id="anavPh" hidden></span></button>
+          <button data-a="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Bénévoles</button>
+          <button data-a="lots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/></svg>Lots<span class="nb" id="anavLot" hidden></span></button>
+        </nav>
       </div>
     </div>
 
@@ -414,7 +477,7 @@ header.top,.notes,.status{display:none!important}
           <li>Bouton central <b>appareil photo</b> : choisis le Forum Alternance (tu y es inscrit·e), prends un selfie ou utilise la photo d'exemple, puis envoie. Valide-la avec le bouton de démo ou depuis la vue organisateur : le kart avance.</li>
           <li>Inscris-toi à la JPO Campus Nord : elle apparaît alors dans la liste des événements à valider par photo.</li>
           <li><b>Boutique</b> : achète des tickets de tirage, regarde tes chances évoluer.</li>
-          <li><b>Vue organisateur</b> : valide ou refuse les selfies reçus, crée un événement, change la règle du tirage, marque un lot comme remis.</li>
+          <li><b>Vue organisateur</b> : 5 onglets. Accueil (tâches du jour), Événements (inscrits, bonus, relance), Photos (valider ou refuser avec un motif), Bénévoles (corriger des crédits, attribuer « Bénévole exemplaire »), Lots (remise par code, stocks, tirage). Les actions se répercutent dans la vue étudiant.</li>
         </ul>
       </div>
       <div class="note">
@@ -489,6 +552,14 @@ const S={
     {n:"Noah D.",y:11,m:2,c:"#10B981"}
   ]
 };
+
+/* ---------- Données organisateur ---------- */
+(function(){const pool=["Inès B.","Yanis T.","Chloé M.","Hugo L.","Sarah K.","Mehdi A.","Emma R.","Lucas P.","Noah D."];
+ const cnt={1:6,2:5,3:6,4:5}, need={1:12,2:20,3:15,4:16};
+ S.events.forEach((e,i)=>{e.need=need[e.id];e.regs=pool.slice(i*2).concat(pool).slice(0,cnt[e.id]);});
+ S.people.forEach(p=>{p.ev=Math.max(1,Math.round(p.y/4.5));p.ex=p.n.startsWith('Inès');p.log=[];});})();
+S.qHist=[]; S.refusing=null; S.openEv=null; S.openP=null; S.exemplary=false; S.aTab='dash';
+const dispName=p=>p.me?'Léa M.':p.n;
 
 /* ---------- Circuit ---------- */
 const D="M50 318 L235 318 C300 318 300 238 235 238 L105 238 C40 238 40 158 105 158 L235 158 C300 158 300 78 235 78 L80 78";
@@ -617,19 +688,69 @@ function renderProfile(){
     {n:"Double tour",d:"2 événements le même mois",ok:true,c:"#1FA586",i:'<text x="20" y="26" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#fff">×2</text>'},
     {n:"Fidèle des JPO",d:`Présent·e à toutes les JPO · ${jpo}/3`,ok:jpo>=3,c:"#FF6B2C",i:'<path d="M13 20l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'},
     {n:"Bénévole le plus présent",d:"N°1 du classement du mois",ok:false,c:"#F2B000",i:'<path d="M12 26l2-10 6 5 6-5 2 10z" fill="#fff"/>'},
-    {n:"Bénévole exemplaire",d:"Attribué par l'équipe",ok:false,c:"#8A5CF6",i:'<path d="M20 11l2.6 5.4 5.9.8-4.3 4.1 1 5.8L20 24.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="#fff"/>'},
+    {n:"Bénévole exemplaire",d:"Attribué par l'équipe",ok:S.exemplary,c:"#8A5CF6",i:'<path d="M20 11l2.6 5.4 5.9.8-4.3 4.1 1 5.8L20 24.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="#fff"/>'},
     {n:"Pilote de l'année",d:"Circuit bouclé (50 points)",ok:S.pts>=50,c:"#E0569B",i:'<rect x="13" y="13" width="14" height="14" fill="#fff"/><rect x="13" y="13" width="7" height="7" fill="#1B2340"/><rect x="20" y="20" width="7" height="7" fill="#1B2340"/>'}
   ];
   $('#badges').innerHTML=b.map(x=>`<div class="badge ${x.ok?'':'lock'}">${BADGE(x.c,x.i)}<b>${x.n}</b><small>${x.d}</small></div>`).join('');
   const cl=S.tiers.filter(t=>t.claimed);
-  $('#myClaims').innerHTML=cl.length?cl.map(t=>`<div class="card row sb"><div><b style="font-size:14px">${t.name}</b><div class="sub" style="margin:0">À présenter au stand BDE</div></div><span class="chip s" style="font-family:ui-monospace,monospace">${t.code}</span></div>`).join(''):'<div class="sub">Aucun lot en attente.</div>';
+  $('#myClaims').innerHTML=cl.length?cl.map(t=>`<div class="card row sb"><div><b style="font-size:14px">${t.name}</b><div class="sub" style="margin:0">À présenter au stand BDE</div></div>${t.given?'<span class="chip m">Retiré</span>':`<span class="chip s" style="font-family:ui-monospace,monospace">${t.code}</span>`}</div>`).join(''):'<div class="sub">Aucun lot en attente.</div>';
 }
 function renderAdmin(){
   $('#aHours').textContent=S.hours.toLocaleString('fr-FR'); $('#aGifts').textContent=S.gifts;
-  renderQueue();
-  $('#stockTbl').innerHTML='<tr><th>Palier</th><th>Lot</th><th>Stock</th></tr>'+S.tiers.map(t=>`<tr><td>${t.c}</td><td>${t.name}</td><td class="${t.stock<=3?'low':''}">${t.stock} / ${t.total}</td></tr>`).join('');
-  $('#pickups').innerHTML=S.pickups.length?S.pickups.map((p,i)=>`<div class="card row sb"><div><b style="font-size:14px">${p.who}</b><div class="sub" style="margin:0">${p.what} · <span style="font-family:ui-monospace,monospace">${p.code}</span></div></div><button class="btn ok" data-give="${i}" style="padding:8px 12px">Remis</button></div>`).join(''):'<div class="sub">Tout est remis.</div>';
+  renderQueue(); renderADash(); renderAEvents(); renderAPeople(); renderALots();
 }
+function pendingCount(){return S.subs.filter(x=>x.status==='pending').length+S.queueOthers.length;}
+function renderADash(){
+  const pc=pendingCount(), items=[];
+  if(pc)items.push({t:`${pc} photo${pc>1?'s':''} de présence à vérifier`,s:"Les bénévoles attendent leurs crédits",go:'photos',c:'a'});
+  if(S.pickups.length)items.push({t:`${S.pickups.length} lot${S.pickups.length>1?'s':''} à remettre`,s:"Codes de retrait en attente",go:'lots',c:'s'});
+  S.events.filter(e=>!e.done&&e.spots>0&&(e.need-e.spots)/e.need<.6).slice(0,2).forEach(e=>items.push({t:`${e.name} : ${e.need-e.spots}/${e.need} bénévoles`,s:`${fmtD(e.d).w} · il en manque ${e.spots}`,go:'events',c:'d'}));
+  S.tiers.filter(t=>t.stock>0&&t.stock<=3).forEach(t=>items.push({t:`Stock bas : ${t.name}`,s:`Il reste ${t.stock} lot${t.stock>1?'s':''} sur ${t.total}`,go:'lots',c:'d'}));
+  $('#aTodo').innerHTML=items.length?items.map(i=>`<button class="todo" data-a="${i.go}"><span class="tdot ${i.c}"></span><span style="min-width:0"><b>${i.t}</b><small>${i.s}</small></span><span aria-hidden="true">›</span></button>`).join(''):'<div class="sub">Rien à faire pour le moment.</div>';
+  const months=[['Sept.',214],['Oct.',468],['Nov.',804],['Déc.',Math.max(0,S.hours-1486)]], mx=Math.max(...months.map(m=>m[1]));
+  $('#aChart').innerHTML=months.map(([m,v],i)=>`<div class="mcol ${i===3?'cur':''}"><span class="mval">${v}</span><div class="mtrack"><span class="mbar" style="height:${Math.max(2,v/mx*100)}%"></span></div><span class="mlab">${m}</span></div>`).join('');
+}
+function regsOf(e){
+  const l=e.regs.map(n=>({n,st:e.done?'Présence validée':'Inscrit·e'}));
+  if(e.reg||e.done){const sub=S.subs.find(x=>x.evId===e.id&&x.status==='pending');l.unshift({n:'Léa M.',me:true,st:e.done?'Présence validée':sub?'Photo envoyée':'Inscrit·e'});}
+  return l;
+}
+function renderAEvents(){
+  $('#aEvList').innerHTML=S.events.map(e=>{const f=fmtD(e.d), n=e.need-e.spots, pct=Math.min(n/e.need,1)*100, open=S.openEv===e.id;
+    return `<div class="card"><div class="ev"><div class="date"><b>${f.d}</b><small>${f.m}</small></div><div style="min-width:0">
+      <div class="row sb"><span class="lbl">${e.type}</span>${e.done?'<span class="chip m">Validé</span>':''}</div>
+      <h3>${e.name}</h3><div class="meta">${e.h} h · ${e.place} · +${e.h*(e.bonus?2:1)} crédits</div>
+      <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="height:8px"><b style="width:${pct}%;${pct<60?'background:var(--danger)':''}"></b></div><b style="font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums">${n} / ${e.need}</b></div>
+      <div class="sub" style="margin:4px 0 10px">${e.spots>0?`Il manque ${e.spots} bénévole${e.spots>1?'s':''}`:'Complet'}</div>
+      <div class="row">
+        <button class="btn ghost sm" data-evopen="${e.id}">${open?'Masquer':'Voir'} les inscrits</button>
+        <button class="btn ${e.bonus?'':'ghost'} sm" data-evbonus="${e.id}">${e.bonus?'Bonus ×2 actif':'Activer le bonus ×2'}</button>
+        ${e.spots>0&&!e.done?`<button class="btn ghost sm" data-evping="${e.id}">Relancer</button>`:''}
+      </div>
+      ${open?`<div class="regs">${regsOf(e).map(x=>`<div class="row sb"><span>${x.me?'<b>Léa M.</b>':x.n}</span><span class="chip ${x.st==='Présence validée'?'m':x.st==='Photo envoyée'?'a':'g'}">${x.st}</span></div>`).join('')}</div>`:''}
+    </div></div></div>`;}).join('');
+}
+function renderAPeople(){
+  const q=($('#aSearch').value||'').trim().toLowerCase();
+  const me=S.people.find(p=>p.me); me.y=S.pts; me.ev=S.past.length; me.ex=S.exemplary;
+  const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+  const list=S.people.filter(p=>dispName(p).toLowerCase().includes(q)).sort((a,b)=>b.y-a.y);
+  $('#aPeople').innerHTML=list.length?list.map(p=>{const nm=dispName(p), open=S.openP===p.n;
+    return `<div class="card person"><button class="prow" data-popen="${p.n}" aria-expanded="${open}"><span class="av" style="background:${p.c}">${ini(nm)}</span><span style="min-width:0"><b>${nm}</b><small>${p.ev} événement${p.ev>1?'s':''} · ${p.y} crédits</small></span>${p.ex?'<span class="chip g">Exemplaire</span>':'<span></span>'}<span aria-hidden="true">${open?'▴':'▾'}</span></button>
+    ${open?`<div class="pdet">
+      <div class="row sb"><span>Crédits de la saison</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" data-pcr="${p.n}|-1" aria-label="Retirer un crédit">−1</button><b style="min-width:28px;text-align:center;font-variant-numeric:tabular-nums">${p.y}</b><button class="btn ghost sm" data-pcr="${p.n}|1" aria-label="Ajouter un crédit">+1</button></span></div>
+      <div class="sub" style="margin:4px 0 10px">Chaque correction est notée dans l'historique.</div>
+      <button class="btn ${p.ex?'ok':''} sm" data-pex="${p.n}" style="width:100%">${p.ex?'✓ Badge « Bénévole exemplaire » attribué':'Attribuer le badge « Bénévole exemplaire »'}</button>
+      ${p.log.length?`<div class="lbl" style="margin:10px 0 4px">Historique</div>${p.log.map(l=>`<div class="sub" style="margin:0">${l}</div>`).join('')}`:''}
+    </div>`:''}</div>`;}).join(''):'<div class="sub">Aucun bénévole ne correspond.</div>';
+}
+function renderALots(){
+  $('#pickups').innerHTML=S.pickups.length?S.pickups.map((p,i)=>`<div class="card row sb"><div><b style="font-size:14px">${p.who}</b><div class="sub" style="margin:0">${p.what} · <span class="mono">${p.code}</span></div></div><button class="btn ok sm" data-give="${i}">Remis</button></div>`).join(''):'<div class="sub">Aucun lot en attente de retrait.</div>';
+  $('#stockList').innerHTML=S.tiers.map((t,i)=>`<div class="tier"><div class="n">${t.c}</div><div style="min-width:0"><div class="t">${t.name}</div><div class="s"><span class="${t.stock<=3?'low':''}">${t.stock} en stock</span> · ${t.total-t.stock} distribué${t.total-t.stock>1?'s':''}</div></div><div class="stepper"><button data-stk="${i}|-1" aria-label="Retirer du stock">−</button><span>${t.stock}</span><button data-stk="${i}|1" aria-label="Ajouter au stock">+</button></div></div>`).join('');
+  const d=S.draws[0]; $('#drawInfo').textContent=`${d.name} · ${d.total} tickets vendus · ${d.when}`;
+  const b=$('#anavLot'); b.textContent=S.pickups.length; b.hidden=!S.pickups.length;
+}
+function giveAt(i){const p=S.pickups.splice(i,1)[0]; if(!p)return; S.gifts++; if(p.t!=null)S.tiers[p.t].given=true; renderAdmin(); renderProfile(); return p;}
 function renderAll(){renderTop();renderTiers();drawMilestones();renderEvents();renderDraws();renderRank();renderProfile();renderAdmin();}
 
 /* ---------- Navigation ---------- */
@@ -643,11 +764,12 @@ function go(s){
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s);});
 $('#avatarBtn').addEventListener('click',()=>go('profile'));
 $('#avatarBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go('profile');}});
+function goA(a){S.aTab=a;$$('.view').forEach(v=>v.hidden=v.id!=='s-a-'+a);$$('#anav button').forEach(b=>{if(b.dataset.a===a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});$('#s-a-'+a).scrollTop=0;}
 function setView(v){
   S.view=v; $('#v-student').setAttribute('aria-pressed',v==='student'); $('#v-admin').setAttribute('aria-pressed',v==='admin');
-  $('#nav').hidden=v==='admin'; $('#pills').style.visibility=v==='admin'?'hidden':'visible';
+  $('#nav').hidden=v==='admin'; $('#anav').hidden=v!=='admin'; $('#pills').style.visibility=v==='admin'?'hidden':'visible';
   $('#avatarBtn').textContent=v==='admin'?'BDE':'LM';
-  if(v==='admin'){renderAdmin();$$('.view').forEach(x=>x.hidden=x.id!=='s-admin');} else go(S.screen==='admin'?'piste':S.screen);
+  if(v==='admin'){renderAdmin();goA(S.aTab);} else go(S.screen);
 }
 $('#v-student').onclick=()=>setView('student'); $('#v-admin').onclick=()=>setView('admin');
 
@@ -655,9 +777,9 @@ let tt; function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add(
 
 /* ---------- Actions ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-claim],[data-reg],[data-unreg],[data-dq],[data-buy],[data-give],[data-code],[data-evf],[data-approve],[data-q]'); if(!t)return;
+  const t=e.target.closest('[data-claim],[data-reg],[data-unreg],[data-dq],[data-buy],[data-give],[data-code],[data-evf],[data-approve],[data-q],[data-qref],[data-a],[data-evopen],[data-evbonus],[data-evping],[data-popen],[data-pcr],[data-pex],[data-stk]'); if(!t)return;
   if(t.dataset.claim){const x=S.tiers[+t.dataset.claim];x.claimed=true;x.stock--;x.code='RET-'+(2300+Math.floor(Math.random()*600));
-    S.pickups.push({who:"Léa M.",what:x.name,code:x.code});
+    S.pickups.push({who:"Léa M.",what:x.name,code:x.code,t:+t.dataset.claim});
     toast(`🎁 ${x.name} réclamé ! Code de retrait <b>${x.code}</b>`);renderAll();}
   if(t.dataset.reg){const ev=S.events.find(x=>x.id==t.dataset.reg);ev.reg=true;ev.spots--;toast(`Inscription confirmée pour ${ev.name}. Les crédits arrivent quand ta présence est validée.`);renderEvents();}
   if(t.dataset.unreg){const ev=S.events.find(x=>x.id==t.dataset.unreg);ev.reg=false;ev.spots++;renderEvents();}
@@ -666,10 +788,25 @@ document.addEventListener('click',e=>{
     S.wallet-=cost;dr.mine+=dr.qty;dr.total+=dr.qty;toast(`🎟️ ${dr.qty} ticket${dr.qty>1?'s':''} pour « ${dr.name} ». Ton kart garde sa place.`);dr.qty=1;renderTop();renderDraws();}
   if(t.dataset.evf){S.evFilter=t.dataset.evf;renderEvents();}
   if(t.dataset.approve){approveMine(+t.dataset.approve,true);}
-  if(t.dataset.q){const[id,ok]=t.dataset.q.split(':');
-    if(id[0]==='m'){approveMine(+id.slice(1),ok==='1');}
-    else{const i=S.queueOthers.findIndex(x=>x.id===id);const q=S.queueOthers.splice(i,1)[0];if(ok==='1')S.hours+=q.cr;renderAdmin();toast(ok==='1'?`Présence de ${q.who} validée.`:`Photo de ${q.who} refusée, demande de nouvelle photo envoyée.`);}}
-  if(t.dataset.give){S.pickups.splice(+t.dataset.give,1);S.gifts++;renderAdmin();}
+  if(t.dataset.qref!==undefined){S.refusing=t.dataset.qref||null;renderQueue();}
+  if(t.dataset.q){const[id,ok,reason]=t.dataset.q.split('|'); S.refusing=null;
+    if(id[0]==='m'){approveMine(+id.slice(1),ok==='1',reason);}
+    else{const i=S.queueOthers.findIndex(x=>x.id===id);const q=S.queueOthers.splice(i,1)[0];if(ok==='1')S.hours+=q.cr;
+      S.qHist.unshift({who:q.who,ev:q.ev,ok:ok==='1',reason});renderAdmin();toast(ok==='1'?`Présence de ${q.who} validée : +${q.cr} crédits.`:`Photo de ${q.who} refusée : ${reason}. Une nouvelle photo lui est demandée.`);}}
+  if(t.dataset.give){const p=giveAt(+t.dataset.give);if(p)toast(`${p.what} remis à ${p.who}.`);}
+  if(t.dataset.a){goA(t.dataset.a);}
+  if(t.dataset.evopen){const id=+t.dataset.evopen;S.openEv=S.openEv===id?null:id;renderAEvents();}
+  if(t.dataset.evbonus){const ev=S.events.find(x=>x.id==t.dataset.evbonus);ev.bonus=!ev.bonus;renderEvents();renderAEvents();toast(ev.bonus?`Bonus ×2 activé : ${ev.name} rapporte ${ev.h*2} crédits.`:`Bonus retiré pour ${ev.name}.`);}
+  if(t.dataset.evping){const ev=S.events.find(x=>x.id==t.dataset.evping);toast(`Notification envoyée : « Il manque ${ev.spots} bénévoles pour ${ev.name} ! » (simulation)`);}
+  if(t.dataset.popen){S.openP=S.openP===t.dataset.popen?null:t.dataset.popen;renderAPeople();}
+  if(t.dataset.pcr){const[n,d]=t.dataset.pcr.split('|');const p=S.people.find(x=>x.n===n);const dd=+d;
+    if(p.me){S.pts=Math.max(0,S.pts+dd);S.wallet=Math.max(0,S.wallet+dd);}else p.y=Math.max(0,p.y+dd);
+    p.log.unshift(`${dd>0?'+1':'−1'} crédit · correction par le BDE · aujourd'hui`);
+    if(p.me){renderAll();moveKart(Math.min(S.pts/MAX,1));}else{renderAPeople();renderRank();}}
+  if(t.dataset.pex){const p=S.people.find(x=>x.n===t.dataset.pex);p.ex=!p.ex;if(p.me)S.exemplary=p.ex;
+    p.log.unshift(p.ex?'Badge « Bénévole exemplaire » attribué · aujourd’hui':'Badge « Bénévole exemplaire » retiré · aujourd’hui');
+    renderAPeople();renderProfile();toast(p.ex?`Badge « Bénévole exemplaire » attribué à ${dispName(p)}.`:`Badge retiré à ${dispName(p)}.`);}
+  if(t.dataset.stk){const[i,d]=t.dataset.stk.split('|');const x=S.tiers[+i];const dd=+d;if(x.stock+dd<0)return;x.stock+=dd;x.total+=dd;renderAll();}
 });
 
 
@@ -706,7 +843,7 @@ function renderPhoto(){
   $('#pSend').disabled=!draft||!evs.length;
   const st={pending:'<span class="chip s">En attente</span>',ok:c=>`<span class="chip m">Validée · +${c}</span>`,ko:'<span class="chip" style="background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)">Refusée</span>'};
   $('#pList').innerHTML=S.subs.length?S.subs.map(x=>{const e=S.events.find(v=>v.id===x.evId);
-    return `<div class="card sub-item">${x.img?`<img src="${x.img}" alt="">`:'<span style="width:56px;height:70px;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2">Photo<br>supprimée</span>'}<div style="min-width:0"><b style="font-size:14px">${e.name}</b><div class="sub" style="margin:0">${x.status==='ko'?'Visage ou stand pas assez visible. Reprends une photo.':x.status==='ok'?'Présence confirmée par l\'équipe':'Envoyée '+x.at}</div></div>${x.status==='ok'?st.ok(x.cr):st[x.status]}</div>`}).join('')
+    return `<div class="card sub-item">${x.img?`<img src="${x.img}" alt="">`:'<span style="width:56px;height:70px;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2">Photo<br>supprimée</span>'}<div style="min-width:0"><b style="font-size:14px">${e.name}</b><div class="sub" style="margin:0">${x.status==='ko'?(x.reason||'Photo refusée')+'. Reprends une photo.':x.status==='ok'?'Présence confirmée par l\'équipe':'Envoyée '+x.at}</div></div>${x.status==='ok'?st.ok(x.cr):st[x.status]}</div>`}).join('')
     :'<div class="sub">Aucune photo envoyée pour l\'instant.</div>';
 }
 $('#pFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{draft=rd.result;renderPhoto();};rd.readAsDataURL(f);e.target.value='';});
@@ -718,10 +855,11 @@ $('#pSend').onclick=()=>{
   $('#pResult').innerHTML=`<div class="result ok"><b>Photo envoyée.</b> L'équipe la vérifie, tu reçois une notification dès que tes ${sub.cr} crédits sont validés.<div style="margin-top:8px"><button class="btn ghost" data-approve="${sub.id}" style="padding:6px 10px;font-size:12.5px">Démo : valider comme l'équipe</button></div></div>`;
   renderPhoto(); renderQueue();
 };
-function approveMine(id,ok){
+function approveMine(id,ok,reason){
   const sub=S.subs.find(x=>x.id==id); if(!sub||sub.status!=='pending')return;
   const ev=S.events.find(x=>x.id===sub.evId);
-  if(!ok){sub.status='ko';renderPhoto();renderQueue();toast(`Photo refusée pour ${ev.name}. Reprends un selfie avec le stand visible.`);return;}
+  S.qHist.unshift({who:'Léa M.',ev:ev.name,ok,reason});
+  if(!ok){sub.status='ko';sub.reason=reason||'Photo refusée';sub.img=null;renderPhoto();renderAdmin();toast(`Photo de Léa M. refusée : ${sub.reason}.`);return;}
   sub.status='ok'; ev.done=true; sub.img=null;
   const before=S.pts; S.pts+=sub.cr; S.wallet+=sub.cr; S.hours+=sub.cr;
   S.past.unshift({name:ev.name,d:ev.d,cr:sub.cr});
@@ -733,15 +871,31 @@ function approveMine(id,ok){
 }
 function renderQueue(){
   const mine=S.subs.filter(x=>x.status==='pending').map(x=>({id:'m'+x.id,who:"Léa M.",ev:S.events.find(e=>e.id===x.evId).name,cr:x.cr,img:x.img,at:"À l'instant"}));
-  const all=[...mine,...S.queueOthers];
+  const all=[...mine,...S.queueOthers], ko='background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)';
   $('#qCount').textContent=all.length+' en attente';
-  $('#queue').innerHTML=all.length?all.map(q=>`<div class="card q-item"><img src="${q.img}" alt="Selfie de ${q.who}"><div style="min-width:0"><b style="font-size:14px">${q.who}</b><div class="sub" style="margin:0 0 6px">${q.ev} · ${q.at}<br>+${q.cr} crédits si validée</div>${q.warn?`<div class="chip" style="background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);margin-bottom:6px">${q.warn}</div>`:''}<div class="row"><button class="btn ok" data-q="${q.id}:1" style="padding:7px 12px">Valider</button><button class="btn ghost" data-q="${q.id}:0" style="padding:7px 12px">Refuser</button></div></div></div>`).join('')
+  $('#queue').innerHTML=all.length?all.map(q=>`<div class="card q-item"><img src="${q.img}" alt="Selfie de ${q.who}"><div style="min-width:0"><b style="font-size:14px">${q.who}</b><div class="sub" style="margin:0 0 6px">${q.ev} · ${q.at}<br>+${q.cr} crédits si validée</div>${q.warn?`<div class="chip" style="${ko};margin-bottom:6px">${q.warn}</div>`:''}
+    ${S.refusing===q.id?`<div class="sub" style="margin:0 0 6px">Motif du refus :</div><div class="row">${["Visage non visible","Stand non visible","Photo floue"].map(m=>`<button class="btn ghost sm" data-q="${q.id}|0|${m}">${m}</button>`).join('')}<button class="btn ghost sm" data-qref="">Annuler</button></div>`
+      :`<div class="row"><button class="btn ok sm" data-q="${q.id}|1">Valider</button><button class="btn ghost sm" data-qref="${q.id}">Refuser</button></div>`}</div></div>`).join('')
     :'<div class="sub">Aucune photo à vérifier.</div>';
+  $('#qHist').innerHTML=S.qHist.length?S.qHist.slice(0,6).map(h=>`<div class="card row sb"><div style="min-width:0"><b style="font-size:14px">${h.who}</b><div class="sub" style="margin:0">${h.ev}${h.reason?' · '+h.reason:''} · photo supprimée</div></div><span class="chip ${h.ok?'m':''}" style="${h.ok?'':ko}">${h.ok?'Validée':'Refusée'}</span></div>`).join(''):'<div class="sub">Aucune décision pour le moment.</div>';
+  const b=$('#anavPh'); b.textContent=all.length; b.hidden=!all.length;
 }
+$('#aNewBtn').onclick=()=>{$('#newEv').hidden=!$('#newEv').hidden;};
+$('#nCancel').onclick=()=>{$('#newEv').hidden=true;};
 $('#newEv').addEventListener('submit',e=>{e.preventDefault();
-  const id=Date.now();S.events.push({id,name:$('#nName').value||'Nouvel événement',d:$('#nDate').value||'2027-02-06',h:Math.max(1,+$('#nDur').value||1),place:"Lieu à préciser",bonus:$('#nBonus').checked,spots:20,reg:false});
-  S.events.sort((a,b)=>a.d.localeCompare(b.d));renderEvents();renderAdmin();$('#drawOut').innerHTML='';
-  const o=document.createElement('div');o.className='result ok';o.innerHTML='<b>Événement publié.</b> Il apparaît dans l\'onglet Événements des étudiants.';e.target.appendChild(o);setTimeout(()=>o.remove(),3500);
+  const need=Math.max(1,+$('#nNeed').value||1);
+  const ev={id:Date.now(),type:$('#nType').value,name:$('#nName').value||'Nouvel événement',d:$('#nDate').value||'2027-02-06',h:Math.max(1,+$('#nDur').value||1),place:$('#nPlace').value||'Lieu à préciser',bonus:$('#nBonus').checked,need,spots:need,regs:[],reg:false};
+  S.events.push(ev); S.events.sort((a,b)=>a.d.localeCompare(b.d)); $('#newEv').hidden=true;
+  renderEvents(); renderAdmin(); toast(`« ${ev.name} » est publié. Les étudiants le voient dans l'onglet Événements.`);
+});
+$('#aSearch').addEventListener('input',renderAPeople);
+$('#aExport').onclick=()=>toast('Export CSV prêt : 312 bénévoles, crédits et présences (simulation).');
+$('#giveForm').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('#giveCode').value.trim().toUpperCase(); if(!code)return;
+  const i=S.pickups.findIndex(p=>p.code===code);
+  if(i<0){$('#giveOut').innerHTML=`<div class="result ko"><b>Code inconnu ou déjà utilisé.</b><br>Vérifie le code affiché dans le profil de l'étudiant.</div>`;return;}
+  const p=giveAt(i); $('#giveCode').value='';
+  $('#giveOut').innerHTML=`<div class="result ok"><b>Code valide.</b> Lot à remettre à ${p.who} : ${p.what}. C'est noté comme remis.</div>`;
 });
 $$('input[name="mode"]').forEach(r=>r.onchange=()=>{S.mode=r.value;renderDraws();});
 $('#drawBtn').onclick=()=>{
