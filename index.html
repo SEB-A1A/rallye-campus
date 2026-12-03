@@ -225,6 +225,17 @@ h2.sc{font-family:var(--f-display);font-weight:400;font-size:24px;margin:4px 0 2
 .nb{position:absolute;top:0;left:calc(50% + 4px);min-width:17px;height:17px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .todo:focus-visible,.prow:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 
+/* Connexion & compte */
+.login-hero{padding:36px 4px 18px;display:flex;flex-direction:column;gap:6px}
+.login-hero .brand{font-size:44px;line-height:1}
+.demo-acc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.demo-acc b{font-size:14px}.demo-acc small{color:var(--muted);font-size:12.5px}
+.demo-acc:hover{border-color:var(--ink)}
+.demo-acc:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tsel{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:5px 6px;font:600 12.5px var(--f-body)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+
 /* Notes */
 .notes{display:flex;flex-direction:column;gap:16px;min-width:0}
 .note{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
@@ -262,7 +273,7 @@ header.top,.notes,.status{display:none!important}
       <h1>Rallye <span>Campus</span></h1>
       <p>Maquette cliquable : chaque heure de bénévolat validée sur place fait avancer ton kart sur le circuit et débloque des lots.</p>
     </div>
-    <div class="seg" role="group" aria-label="Choisir la vue">
+    <div class="seg" role="group" aria-label="Choisir la vue" hidden>
       <button id="v-student" aria-pressed="true">Vue étudiant</button>
       <button id="v-admin" aria-pressed="false">Vue organisateur</button>
     </div>
@@ -281,6 +292,27 @@ header.top,.notes,.status{display:none!important}
           <div class="avatar" id="avatarBtn" role="button" tabindex="0" aria-label="Mon profil">LM</div>
         </div>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ===== CONNEXION ===== -->
+        <section class="view" id="s-login" hidden>
+          <div class="login-hero"><div class="brand">Rallye<span>.</span></div><p class="sub" style="margin:0">Ton bénévolat sur les JPO, forums et salons, récompensé.</p></div>
+          <form class="card stack" id="lgForm" novalidate>
+            <div class="field">E-mail<input id="lgEmail" type="email" autocomplete="username" placeholder="prenom.nom@campus.fr"></div>
+            <div class="field">Mot de passe<input id="lgPwd" type="password" autocomplete="current-password"></div>
+            <button class="btn" type="submit">Se connecter</button>
+            <button class="btn ghost" type="button" id="lgMagic">Recevoir un lien de connexion par e-mail</button>
+            <div id="lgOut"></div>
+          </form>
+          <div class="card" style="margin-top:12px">
+            <div class="lbl" style="margin-bottom:8px">Comptes de démonstration</div>
+            <div class="stack">
+              <button class="demo-acc" data-demo="lea.martin@campus.fr"><b>Étudiante · Léa Martin</b><small>lea.martin@campus.fr</small></button>
+              <button class="demo-acc" data-demo="bde@campus.fr"><b>Organisateur · Camille Roux (BDE)</b><small>bde@campus.fr</small></button>
+              <button class="demo-acc" data-demo="admin@campus.fr"><b>Administratrice · Claire Durand</b><small>admin@campus.fr · gère aussi l'équipe</small></button>
+            </div>
+            <p class="sub" style="margin:8px 0 0">Mot de passe des trois comptes : <b class="mono">demo1234</b> (sauf si tu l'as changé). Comptes fictifs, aucune donnée n'est envoyée.</p>
+          </div>
+        </section>
 
         <!-- ===== PISTE ===== -->
         <section class="view" id="s-piste">
@@ -376,13 +408,23 @@ header.top,.notes,.status{display:none!important}
           <div class="badges" id="badges"></div>
           <div class="lbl" style="margin:16px 0 8px">Mes lots à retirer</div>
           <div class="stack" id="myClaims"></div>
-          <button class="btn ghost" style="width:100%;margin-top:14px" onclick="document.getElementById('v-admin').click()">Passer en vue organisateur (démo)</button>
-          <div class="card" style="margin-top:10px;font-size:13px;color:var(--muted)">Notifications activées · Données personnelles : télécharger ou supprimer mon compte</div>
+          <div class="lbl" style="margin:16px 0 8px">Mon compte</div>
+          <div class="card stack" style="font-size:14px">
+            <div class="row sb"><span>E-mail</span><b>lea.martin@campus.fr</b></div>
+            <label class="row sb" style="flex-wrap:nowrap;gap:12px"><span>Notifications (nouveaux événements, crédits validés)</span><input type="checkbox" id="accNotif" checked></label>
+          </div>
+          <div id="pwStudent" style="margin-top:10px"></div>
+          <div class="card stack" style="margin-top:10px">
+            <div class="lbl">Mes données (RGPD)</div>
+            <button class="btn ghost" id="accExport" type="button">Télécharger mes données</button>
+            <button class="btn danger" id="accDelete" type="button">Supprimer mon compte</button>
+            <div id="accDelOut"></div>
+          </div>
+          <button class="btn dark" data-logout type="button" style="width:100%;margin-top:12px">Se déconnecter</button>
         </section>
 
         <!-- ===== ADMIN ===== -->
         <section class="view" id="s-a-dash" hidden>
-          <button class="btn ghost" style="padding:6px 12px;font-size:13px;margin-bottom:8px" onclick="document.getElementById('v-student').click()">← Vue étudiant</button>
           <h2 class="sc">Espace organisateur</h2>
           <p class="sub">BDE &amp; service communication · saison 2026-2027</p>
           <div class="stats">
@@ -433,6 +475,19 @@ header.top,.notes,.status{display:none!important}
           <button class="btn ghost" id="aExport" style="width:100%;margin-top:12px">Exporter la liste (CSV)</button>
         </section>
 
+        <section class="view" id="s-a-account" hidden>
+          <h2 class="sc">Mon compte</h2>
+          <div class="card stack" style="font-size:14px">
+            <div class="row sb"><span>Nom</span><b id="aAccName"></b></div>
+            <div class="row sb"><span>E-mail</span><b id="aAccEmail"></b></div>
+            <div class="row sb"><span>Rôle</span><span id="aAccRole"></span></div>
+          </div>
+          <div id="pwOrga" style="margin-top:10px"></div>
+          <div class="lbl" style="margin:18px 0 8px">Équipe organisatrice</div>
+          <div id="teamBox"></div>
+          <button class="btn dark" data-logout type="button" style="width:100%;margin-top:14px">Se déconnecter</button>
+        </section>
+
         <section class="view" id="s-a-lots" hidden>
           <h2 class="sc">Lots</h2>
           <p class="sub">Remise des lots, stocks et tirage au sort.</p>
@@ -473,11 +528,12 @@ header.top,.notes,.status{display:none!important}
       <div class="note">
         <h3>À essayer</h3>
         <ul>
+          <li><b>Connexion</b> : choisis un compte de démo (étudiante, organisateur ou administratrice). Chaque compte ne voit que son espace. Change un mot de passe dans « Mon compte » (avatar), déconnecte-toi : l'ancien ne marche plus.</li>
           <li>Onglet <b>Course</b> : le palier 10 est atteint, réclame le sweat. Le stock baisse.</li>
           <li>Bouton central <b>appareil photo</b> : choisis le Forum Alternance (tu y es inscrit·e), prends un selfie ou utilise la photo d'exemple, puis envoie. Valide-la avec le bouton de démo ou depuis la vue organisateur : le kart avance.</li>
           <li>Inscris-toi à la JPO Campus Nord : elle apparaît alors dans la liste des événements à valider par photo.</li>
           <li><b>Boutique</b> : achète des tickets de tirage, regarde tes chances évoluer.</li>
-          <li><b>Vue organisateur</b> : 5 onglets. Accueil (tâches du jour), Événements (inscrits, bonus, relance), Photos (valider ou refuser avec un motif), Bénévoles (corriger des crédits, attribuer « Bénévole exemplaire »), Lots (remise par code, stocks, tirage). Les actions se répercutent dans la vue étudiant.</li>
+          <li><b>Vue organisateur</b> : 5 onglets. Accueil (tâches du jour), Événements (inscrits, bonus, relance), Photos (valider ou refuser avec un motif), Bénévoles (corriger des crédits, attribuer « Bénévole exemplaire »), Lots (remise par code, stocks, tirage). Les actions se répercutent dans la vue étudiant. Le compte administratrice gère aussi l'équipe (inviter, changer un rôle, retirer) depuis son avatar.</li>
         </ul>
       </div>
       <div class="note">
@@ -762,13 +818,13 @@ function go(s){
   $('#s-'+s).scrollTop=0; if(s==='scan')renderPhoto();
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s);});
-$('#avatarBtn').addEventListener('click',()=>go('profile'));
-$('#avatarBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go('profile');}});
+$('#avatarBtn').addEventListener('click',()=>S.view==='admin'?goA('account'):go('profile'));
+$('#avatarBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();S.view==='admin'?goA('account'):go('profile');}});
 function goA(a){S.aTab=a;$$('.view').forEach(v=>v.hidden=v.id!=='s-a-'+a);$$('#anav button').forEach(b=>{if(b.dataset.a===a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});$('#s-a-'+a).scrollTop=0;}
 function setView(v){
   S.view=v; $('#v-student').setAttribute('aria-pressed',v==='student'); $('#v-admin').setAttribute('aria-pressed',v==='admin');
   $('#nav').hidden=v==='admin'; $('#anav').hidden=v!=='admin'; $('#pills').style.visibility=v==='admin'?'hidden':'visible';
-  $('#avatarBtn').textContent=v==='admin'?'BDE':'LM';
+  $('#avatarBtn').textContent=v==='admin'&&S.user?S.accounts[S.user.email].ini:'LM'; $('#avatarBtn').setAttribute('aria-label',v==='admin'?'Mon compte':'Mon profil');
   if(v==='admin'){renderAdmin();goA(S.aTab);} else go(S.screen);
 }
 $('#v-student').onclick=()=>setView('student'); $('#v-admin').onclick=()=>setView('admin');
@@ -907,7 +963,90 @@ $('#drawBtn').onclick=()=>{
 };
 
 $('#resetBtn').onclick=()=>location.reload();
+/* ---------- Comptes, connexion, équipe ---------- */
+S.accounts={
+  'lea.martin@campus.fr':{pwd:'demo1234',role:'student',name:'Léa Martin',ini:'LM'},
+  'bde@campus.fr':{pwd:'demo1234',role:'orga',name:'Camille Roux',ini:'CR'},
+  'admin@campus.fr':{pwd:'demo1234',role:'admin',name:'Claire Durand',ini:'CD'}
+};
+S.team=[
+  {name:'Claire Durand',email:'admin@campus.fr',role:'Admin'},
+  {name:'Camille Roux',email:'bde@campus.fr',role:'Organisateur'},
+  {name:'Sarah K.',email:'sarah.k@campus.fr',role:'Organisateur'},
+  {name:'jpo',email:'jpo@campus.fr',role:'Organisateur',pending:true}
+];
+S.user=null;
+function showLogin(msg){
+  S.user=null; $$('.view').forEach(v=>v.hidden=v.id!=='s-login');
+  $('#nav').hidden=true; $('#anav').hidden=true; $('.appbar').hidden=true;
+  $('#lgPwd').value=''; $('#lgOut').innerHTML=msg?`<div class="result ok">${msg}</div>`:''; $('#s-login').scrollTop=0;
+}
+function loginAs(email){
+  const acc=S.accounts[email]; S.user={email}; $('.appbar').hidden=false; $('#lgOut').innerHTML='';
+  if(acc.role==='student'){setView('student');go('piste');}
+  else{S.aTab='dash';setView('admin');renderAccount();}
+  toast(`Bienvenue ${acc.name.split(' ')[0]} !`);
+}
+$('#lgForm').addEventListener('submit',e=>{e.preventDefault();
+  const email=$('#lgEmail').value.trim().toLowerCase(), pwd=$('#lgPwd').value, acc=S.accounts[email];
+  if(!email||!pwd){$('#lgOut').innerHTML='<div class="result ko">Saisis ton e-mail et ton mot de passe.</div>';return;}
+  if(!acc||acc.pwd!==pwd){$('#lgOut').innerHTML='<div class="result ko"><b>E-mail ou mot de passe incorrect.</b><br>Vérifie ta saisie, ou reçois un lien de connexion par e-mail.</div>';return;}
+  loginAs(email);
+});
+$('#lgMagic').onclick=()=>{const email=$('#lgEmail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('#lgOut').innerHTML='<div class="result ko">Saisis d\'abord ton adresse e-mail.</div>';return;}
+  $('#lgOut').innerHTML=`<div class="result ok"><b>Lien envoyé à ${email}</b> s'il correspond à un compte. Il est valable 15 minutes.${S.accounts[email]?`<div style="margin-top:8px"><button class="btn ghost sm" type="button" data-magic="${email}">Démo : ouvrir le lien</button></div>`:''}</div>`;
+};
+function pwFormHTML(id){return `<form class="card stack" data-pw="${id}" novalidate>
+  <div class="lbl">Modifier mon mot de passe</div>
+  <div class="field">Mot de passe actuel<input type="password" id="${id}-cur" autocomplete="current-password"></div>
+  <div class="field">Nouveau mot de passe<input type="password" id="${id}-new" autocomplete="new-password"></div>
+  <div class="field">Confirmer le nouveau mot de passe<input type="password" id="${id}-conf" autocomplete="new-password"></div>
+  <small class="sub" style="margin:0">8 caractères minimum, dont au moins un chiffre.</small>
+  <button class="btn" type="submit">Enregistrer</button><div class="pwout"></div></form>`;}
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-pw]');
+  if(f){e.preventDefault(); const id=f.dataset.pw, acc=S.accounts[S.user.email], out=f.querySelector('.pwout');
+    const cur=$('#'+id+'-cur').value, nw=$('#'+id+'-new').value, cf=$('#'+id+'-conf').value;
+    const err=cur!==acc.pwd?"Le mot de passe actuel est incorrect.":(nw.length<8||!/\d/.test(nw))?"Le nouveau mot de passe doit faire 8 caractères minimum, dont au moins un chiffre.":nw!==cf?"Les deux nouveaux mots de passe ne sont pas identiques.":nw===cur?"Choisis un mot de passe différent de l'actuel.":"";
+    if(err){out.innerHTML=`<div class="result ko">${err}</div>`;return;}
+    acc.pwd=nw; f.reset(); out.innerHTML='<div class="result ok"><b>Mot de passe modifié.</b> Il servira à ta prochaine connexion.</div>'; return;}
+  if(e.target.id==='inviteForm'){e.preventDefault();
+    const email=$('#invEmail').value.trim().toLowerCase(), out=$('#invOut');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){out.innerHTML='<div class="result ko">Saisis une adresse e-mail valide.</div>';return;}
+    if(S.team.some(m=>m.email===email)){out.innerHTML='<div class="result ko">Cette personne fait déjà partie de l\'équipe.</div>';return;}
+    S.team.push({name:email.split('@')[0],email,role:$('#invRole').value,pending:true}); renderAccount();
+    toast(`Invitation envoyée à ${email} (simulation).`);}
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-trole]');if(!t)return;const m=S.team[+t.dataset.trole];m.role=t.value;toast(`${m.name} est maintenant ${m.role==='Admin'?'administrateur·rice':'organisateur·rice'}.`);renderAccount();});
+function renderAccount(){
+  if(!S.user)return; const acc=S.accounts[S.user.email], isA=acc.role==='admin';
+  $('#aAccName').textContent=acc.name; $('#aAccEmail').textContent=S.user.email;
+  $('#aAccRole').innerHTML=`<span class="chip ${isA?'a':'s'}">${isA?'Administrateur·rice':'Organisateur·rice'}</span>`;
+  $('#pwOrga').innerHTML=pwFormHTML('pwo');
+  $('#teamBox').innerHTML=(isA?'':'<p class="sub" style="margin:0 0 8px">Seul un administrateur peut ajouter ou retirer des organisateurs.</p>')
+   +`<div class="stack">${S.team.map((m,i)=>{const me=m.email===S.user.email;
+     return `<div class="card row sb" style="flex-wrap:nowrap;gap:10px"><div style="min-width:0"><b style="font-size:14px">${m.name}${me?' (toi)':''}</b><div class="sub" style="margin:0;overflow-wrap:anywhere">${m.email}${m.pending?' · invitation envoyée':''}</div></div>`
+      +(isA&&!me?`<div class="row" style="flex-wrap:nowrap;gap:6px"><select class="tsel" data-trole="${i}" aria-label="Rôle de ${m.name}"><option ${m.role==='Organisateur'?'selected':''}>Organisateur</option><option ${m.role==='Admin'?'selected':''}>Admin</option></select><button class="btn ghost sm" data-tdel="${i}" aria-label="Retirer ${m.name} de l'équipe">Retirer</button></div>`
+                 :`<span class="chip ${m.role==='Admin'?'a':'s'}">${m.role}</span>`)+`</div>`;}).join('')}</div>`
+   +(isA?`<form class="card stack" id="inviteForm" style="margin-top:10px" novalidate><div class="lbl">Ajouter un organisateur</div><div class="field">E-mail<input id="invEmail" type="email" placeholder="prenom.nom@campus.fr"></div><div class="field">Rôle<select id="invRole"><option>Organisateur</option><option>Admin</option></select></div><button class="btn" type="submit">Envoyer l'invitation</button><div id="invOut"></div></form>`:'');
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-logout],[data-demo],[data-magic],[data-tdel],[data-delconfirm],[data-delcancel]'); if(!t)return;
+  if(t.hasAttribute('data-logout')){showLogin('Tu es déconnecté·e.');}
+  if(t.dataset.demo){$('#lgEmail').value=t.dataset.demo;$('#lgPwd').value='demo1234';$('#lgOut').innerHTML='';$('#lgForm').requestSubmit();}
+  if(t.dataset.magic){loginAs(t.dataset.magic);}
+  if(t.dataset.tdel){const m=S.team.splice(+t.dataset.tdel,1)[0];renderAccount();toast(`${m.name} est retiré·e de l'équipe et n'a plus accès à l'espace organisateur.`);}
+  if(t.hasAttribute('data-delconfirm')){showLogin('Compte supprimé (simulation : le compte démo reste utilisable).');}
+  if(t.hasAttribute('data-delcancel')){$('#accDelOut').innerHTML='';}
+});
+$('#accExport').onclick=()=>toast('Tes données (profil, présences, crédits, lots) te seront envoyées par e-mail (simulation).');
+$('#accDelete').onclick=()=>{$('#accDelOut').innerHTML='<div class="result ko"><b>Supprimer définitivement ton compte ?</b><br>Tes crédits, ton classement et tes lots non retirés seront perdus.<div class="row" style="margin-top:8px"><button class="btn danger sm" type="button" data-delconfirm>Oui, supprimer</button><button class="btn ghost sm" type="button" data-delcancel>Annuler</button></div></div>';};
+$('#accNotif').onchange=e=>toast(e.target.checked?'Notifications activées.':'Notifications désactivées.');
+
 renderAll(); renderPhoto(); kartF=S.pts/MAX; placeKart(kartF);
+$('#pwStudent').innerHTML=pwFormHTML('pws');
+showLogin();
 })();
 </script>
 
