@@ -1,6 +1,6 @@
 {
-  "name": "Rallye Campus",
-  "short_name": "Rallye",
+  "name": "Campus Go",
+  "short_name": "Campus Go",
   "lang": "fr",
   "description": "Bénévolat étudiant : crédits, circuit, lots et classement.",
   "start_url": "./",
